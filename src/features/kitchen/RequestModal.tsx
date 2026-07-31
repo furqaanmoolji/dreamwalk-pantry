@@ -19,7 +19,7 @@ const URGENCY_OPTIONS: { value: Urgency; label: string; tone: PillTone }[] = [
 
 /** "Ask for something else" — free-text request capture. */
 export function RequestModal({ open, onClose, onSubmit }: RequestModalProps) {
-  const { openUltimate } = useEasterEgg();
+  const { openDan, openUltimate } = useEasterEgg();
   const [text, setText] = useState('');
   const [note, setNote] = useState('');
   const [urgency, setUrgency] = useState<Urgency>('nice_to_have');
@@ -39,9 +39,15 @@ export function RequestModal({ open, onClose, onSubmit }: RequestModalProps) {
 
   const handleSubmit = () => {
     if (!canSubmit) return;
-    // Secret command: typing "/dreamwalk" fires the ultimate easter egg
-    // instead of filing a request.
-    if (text.trim().toLowerCase() === '/dreamwalk') {
+    // Secret commands: typing "/dan" fires the Dan performance and
+    // "/dreamwalk" the ultimate encore, instead of filing a request.
+    const cmd = text.trim().toLowerCase();
+    if (cmd === '/dan') {
+      onClose();
+      openDan();
+      return;
+    }
+    if (cmd === '/dreamwalk') {
       onClose();
       openUltimate();
       return;

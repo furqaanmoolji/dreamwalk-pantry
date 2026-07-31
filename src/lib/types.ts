@@ -80,3 +80,28 @@ export interface QtyAdvice {
   currentQty: number;
   suggestedQty: number;
 }
+
+// --------------------------------------------------------------------------
+// Devices — sign-out board (additive; mirrors the office whiteboard).
+// --------------------------------------------------------------------------
+
+export type DeviceStatus = 'in' | 'out';
+export type DeviceEventType = 'take' | 'return';
+
+export interface Device {
+  id: string;
+  name: string;
+  note?: string;
+  isActive: boolean;
+}
+
+export interface DeviceEvent {
+  id: string;
+  deviceId: string;
+  type: DeviceEventType;
+  staffId?: string;
+  byName: string; // who did it, denormalised (survives staff edits)
+  handoffFromName?: string; // set on a 'take' of a device that was already out
+  note?: string;
+  createdAt: string; // ISO
+}

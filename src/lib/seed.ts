@@ -1,4 +1,6 @@
 import type {
+  Device,
+  DeviceEvent,
   Item,
   Order,
   OrderLine,
@@ -21,7 +23,105 @@ export interface SeedState {
   stockEvents: StockEvent[];
   requests: PantryRequest[];
   orders: Order[];
+  devices: Device[];
+  deviceEvents: DeviceEvent[];
   identityStaffId: string | null;
+}
+
+// The 11 real devices from the office sign-out board, in board order.
+const DEVICES: Device[] = [
+  { id: 'device-samsung-11-tablet', name: 'Samsung 11 Tablet', isActive: true },
+  { id: 'device-ipad', name: 'iPad', isActive: true },
+  { id: 'device-ipad-2', name: 'iPad 2', isActive: true },
+  { id: 'device-apple-watch', name: 'Apple Watch', isActive: true },
+  { id: 'device-samsung-a53', name: 'Samsung A53', isActive: true },
+  { id: 'device-pixel-8a', name: 'Google Pixel 8a', isActive: true },
+  { id: 'device-samsung-s20', name: 'Samsung S20', isActive: true },
+  { id: 'device-samsung-a10s', name: 'Samsung A10S', isActive: true },
+  { id: 'device-pixel-6a', name: 'Google Pixel 6A', isActive: true },
+  { id: 'device-pixel-2xl', name: 'Google Pixel 2XL', isActive: true },
+  { id: 'device-iphone-xs-max', name: 'iPhone XS Max', note: 'RED', isActive: true },
+];
+
+/**
+ * Seed the sign-out log. Dates are relative to `today` so the demo never
+ * goes stale. Exactly three devices end up currently `out`:
+ *   - Samsung 11 Tablet: taken by Elen, handed off to Hair (no return) → out (Hair)
+ *   - Google Pixel 8a:   taken by Brodie → out (Brodie)
+ *   - iPhone XS Max:     taken by Bryce → out (Bryce)
+ * Plus two returned trails (iPad, Apple Watch) for history realism.
+ */
+function buildDeviceEvents(today: Date): DeviceEvent[] {
+  return [
+    // Samsung 11 Tablet — Elen took it, then handed off to Hair (still out).
+    {
+      id: 'devt-tablet-take-elen',
+      deviceId: 'device-samsung-11-tablet',
+      type: 'take',
+      byName: 'Elen',
+      createdAt: addDays(today, -10).toISOString(),
+    },
+    {
+      id: 'devt-tablet-take-hair',
+      deviceId: 'device-samsung-11-tablet',
+      type: 'take',
+      byName: 'Hair',
+      handoffFromName: 'Elen',
+      createdAt: addDays(today, -3).toISOString(),
+    },
+    // Google Pixel 8a — Brodie has it out.
+    {
+      id: 'devt-pixel8a-take-brodie',
+      deviceId: 'device-pixel-8a',
+      type: 'take',
+      staffId: 'staff-brodie',
+      byName: 'Brodie',
+      createdAt: addDays(today, -2).toISOString(),
+    },
+    // iPhone XS Max — Bryce has it out.
+    {
+      id: 'devt-iphone-take-bryce',
+      deviceId: 'device-iphone-xs-max',
+      type: 'take',
+      staffId: 'staff-bryce',
+      byName: 'Bryce',
+      createdAt: addDays(today, -5).toISOString(),
+    },
+    // iPad — James took it and returned it (now in).
+    {
+      id: 'devt-ipad-take-james',
+      deviceId: 'device-ipad',
+      type: 'take',
+      staffId: 'staff-james',
+      byName: 'James',
+      createdAt: addDays(today, -8).toISOString(),
+    },
+    {
+      id: 'devt-ipad-return-james',
+      deviceId: 'device-ipad',
+      type: 'return',
+      staffId: 'staff-james',
+      byName: 'James',
+      createdAt: addDays(today, -6).toISOString(),
+    },
+    // Apple Watch — Dan took it and returned it (now in).
+    {
+      id: 'devt-watch-take-dan',
+      deviceId: 'device-apple-watch',
+      type: 'take',
+      staffId: 'staff-dan',
+      byName: 'Dan',
+      createdAt: addDays(today, -7).toISOString(),
+    },
+    {
+      id: 'devt-watch-return-dan',
+      deviceId: 'device-apple-watch',
+      type: 'return',
+      staffId: 'staff-dan',
+      byName: 'Dan',
+      createdAt: addDays(today, -4).toISOString(),
+    },
+  ];
 }
 
 const STAFF: Staff[] = [
@@ -216,6 +316,8 @@ export function buildSeed(): SeedState {
     stockEvents,
     requests,
     orders,
+    devices: DEVICES.map((d) => ({ ...d })),
+    deviceEvents: buildDeviceEvents(today),
     identityStaffId: null,
   };
 }

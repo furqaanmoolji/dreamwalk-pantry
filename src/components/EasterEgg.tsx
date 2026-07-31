@@ -132,10 +132,14 @@ export function EasterEggProvider({ children }: { children: ReactNode }) {
     window.clearTimeout(closeTimer.current);
     setClosing(false);
     setVariant('ultimate');
-    // The video stays muted; our original (copyright-free) anthem is the
-    // soundtrack, played here inside the originating user gesture.
     stopAllAudio();
-    anthemStopRef.current = startEncoreAnthem();
+    // On the one genuinely-public surface (github.io) the video is muted and
+    // our original, copyright-free anthem is the soundtrack. On any internal
+    // deploy (localhost / office LAN / AI server) the video plays with its own
+    // original audio, so no synth is needed there.
+    const publicHost =
+      typeof window !== 'undefined' && window.location.hostname.endsWith('github.io');
+    if (publicHost) anthemStopRef.current = startEncoreAnthem();
   }, [stopAllAudio]);
 
   const close = useCallback(() => {
@@ -462,6 +466,10 @@ function UltimateOverlay({ closing, onClose }: DanOverlayProps) {
   const reduceMotion =
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Only the public github.io link mutes the video (the anthem plays there
+  // instead). Everywhere internal, the video plays its own original audio.
+  const publicHost =
+    typeof window !== 'undefined' && window.location.hostname.endsWith('github.io');
 
   const [lineIdx, setLineIdx] = useState(0);
   useEffect(() => {
@@ -521,9 +529,9 @@ function UltimateOverlay({ closing, onClose }: DanOverlayProps) {
           <video
             src={danSamUltimateVideo}
             autoPlay={!reduceMotion}
-            controls={reduceMotion}
+            controls={reduceMotion || !publicHost}
             loop
-            muted
+            muted={publicHost}
             playsInline
             preload="auto"
             aria-label="Dan and Sam performing"
@@ -532,7 +540,9 @@ function UltimateOverlay({ closing, onClose }: DanOverlayProps) {
         </div>
 
         <p className="mt-2 text-[11px] text-[rgba(27,39,66,0.45)]">
-          🎶 an original little tune, just for us
+          {publicHost
+            ? '🎶 an original tune here — the full performance plays on the office/internal deploy'
+            : '🔊 the full performance'}
         </p>
 
         <div className="mt-3 rounded-2xl border-2 border-[#1b2742] bg-white px-4 py-3 text-left shadow-[3px_3px_0_rgba(27,39,66,0.85)]">

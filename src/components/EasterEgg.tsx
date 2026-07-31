@@ -10,7 +10,7 @@ import {
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { playAndyShout } from '../lib/andyShout';
-import { playGuitarStrum } from '../lib/guitarStrum';
+import { startGuitarLoop } from '../lib/guitarStrum';
 import danFace from '../assets/dan.png';
 
 /* ==========================================================================
@@ -85,6 +85,14 @@ export function EasterEggProvider({ children }: { children: ReactNode }) {
   const [closing, setClosing] = useState(false);
   const [greeting, setGreeting] = useState<string>(GREETINGS[0]);
   const closeTimer = useRef<number | undefined>(undefined);
+  // Stop fn for the looping guitar (dan egg only); null when nothing is playing.
+  const guitarStopRef = useRef<null | (() => void)>(null);
+
+  // Stop and forget any running guitar loop. Safe to call when nothing plays.
+  const stopGuitar = useCallback(() => {
+    guitarStopRef.current?.();
+    guitarStopRef.current = null;
+  }, []);
 
   const open = useCallback(() => {
     window.clearTimeout(closeTimer.current);
@@ -99,19 +107,30 @@ export function EasterEggProvider({ children }: { children: ReactNode }) {
     window.clearTimeout(closeTimer.current);
     setClosing(false);
     setVariant('dan');
-    // Synthesized acoustic strum — still inside the originating user gesture.
-    playGuitarStrum();
-  }, []);
+    // Gentle looping acoustic strum — still inside the originating user gesture.
+    // startGuitarLoop() stops any prior loop internally, but stop first anyway.
+    stopGuitar();
+    guitarStopRef.current = startGuitarLoop();
+  }, [stopGuitar]);
 
   const close = useCallback(() => {
+    // Silence the guitar loop immediately on any close (Esc / backdrop / ✕).
+    stopGuitar();
     setClosing(true);
     closeTimer.current = window.setTimeout(() => {
       setVariant(null);
       setClosing(false);
     }, 200);
-  }, []);
+  }, [stopGuitar]);
 
-  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(closeTimer.current);
+      // On provider unmount, ensure the loop is torn down too.
+      stopGuitar();
+    },
+    [stopGuitar],
+  );
 
   // QA hook: let a headless screenshot load `/#/r?egg=dan` to see the Dan egg.
   // Harmless in normal use; audio simply no-ops without a user gesture.

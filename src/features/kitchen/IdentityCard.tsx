@@ -1,0 +1,70 @@
+import { forwardRef } from 'react';
+import { User } from 'lucide-react';
+import { Card, GhostButton, PillButton } from '../../components/ui';
+import type { Staff } from '../../lib/types';
+
+interface IdentityCardProps {
+  staff: Staff[];
+  identityStaffId: string | null;
+  highlighted: boolean;
+  onIdentify: (staffId: string) => void;
+  onClear: () => void;
+}
+
+/**
+ * Identity block. When nobody is chosen it shows the "Who are you?" name grid;
+ * once chosen it collapses to a compact "You're X" row. When `highlighted` it
+ * flashes (used when someone taps a report action without picking a name).
+ */
+export const IdentityCard = forwardRef<HTMLDivElement, IdentityCardProps>(function IdentityCard(
+  { staff, identityStaffId, highlighted, onIdentify, onClear },
+  ref,
+) {
+  const me = staff.find((s) => s.id === identityStaffId) ?? null;
+
+  if (me) {
+    return (
+      <div ref={ref} className={highlighted ? 'animate-flash-border rounded-2xl' : undefined}>
+        <Card className="!p-4">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-sm theme-text-secondary">
+              You&apos;re <span className="font-semibold theme-text-primary">{me.firstName}</span>
+            </span>
+            <GhostButton
+              type="button"
+              onClick={onClear}
+              className="!px-3 !py-1.5 text-xs"
+            >
+              not you?
+            </GhostButton>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
+  const sorted = staff.slice().sort((a, b) => a.sortOrder - b.sortOrder);
+
+  return (
+    <div ref={ref} className={highlighted ? 'animate-flash-border rounded-2xl' : undefined}>
+      <Card>
+        <div className="flex items-center gap-2 mb-4">
+          <User className="w-5 h-5 text-indigo-400" />
+          <h2 className="text-lg font-semibold theme-text-primary">Who are you?</h2>
+        </div>
+        <p className="text-sm theme-text-muted mb-4">
+          Pick your name so the office knows who flagged what.
+        </p>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {sorted.map((s) => (
+            <PillButton key={s.id} type="button" onClick={() => onIdentify(s.id)}>
+              {s.firstName}
+            </PillButton>
+          ))}
+        </div>
+      </Card>
+    </div>
+  );
+});
+
+export default IdentityCard;

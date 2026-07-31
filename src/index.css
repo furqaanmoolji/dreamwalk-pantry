@@ -1,0 +1,221 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   §2 Theme System — Cortex indigo ramp
+   ========================================================================== */
+@theme {
+  --color-indigo-50: #eef2ff;
+  --color-indigo-100: #e0e7ff;
+  --color-indigo-200: #c7d2fe;
+  --color-indigo-300: #a5b4fc;
+  --color-indigo-400: #818cf8;
+  --color-indigo-500: #6366f1;
+  --color-indigo-600: #4f46e5;
+  --color-indigo-700: #4338ca;
+  --color-indigo-800: #3730a3;
+  --color-indigo-900: #312e81;
+}
+
+/* ========== DARK THEME (default) ========== */
+:root {
+  --theme-bg-primary: #0a0a0f;
+  --theme-bg-secondary: #12121a;
+  --theme-bg-tertiary: #0d0d14;
+  --theme-bg-card: #1a1a24;
+  --theme-bg-card-hover: #1e1e2a;
+  --theme-bg-elevated: #16161e;
+
+  --theme-border: rgba(255, 255, 255, 0.06);
+  --theme-border-hover: rgba(255, 255, 255, 0.12);
+  --theme-border-strong: rgba(255, 255, 255, 0.1);
+
+  --theme-text-primary: #ffffff;
+  --theme-text-secondary: rgba(255, 255, 255, 0.7);
+  --theme-text-tertiary: rgba(255, 255, 255, 0.5);
+  --theme-text-muted: rgba(255, 255, 255, 0.4);
+  --theme-text-subtle: rgba(255, 255, 255, 0.3);
+  --theme-text-faint: rgba(255, 255, 255, 0.2);
+
+  --theme-shadow: rgba(0, 0, 0, 0.3);
+  --theme-shadow-strong: rgba(0, 0, 0, 0.5);
+
+  --theme-input-bg: rgba(255, 255, 255, 0.04);
+  --theme-input-bg-hover: rgba(255, 255, 255, 0.08);
+
+  /* Accent colors — same in both themes */
+  --theme-accent-indigo: #6366f1;
+  --theme-accent-purple: #a855f7;
+  --theme-accent-emerald: #10b981;
+  --theme-accent-amber: #f59e0b;
+  --theme-accent-rose: #f43f5e;
+  --theme-accent-blue: #3b82f6;
+  --theme-accent-cyan: #06b6d4;
+  --theme-accent-teal: #14b8a6;
+}
+
+/* ========== LIGHT THEME ========== */
+:root.light {
+  --theme-bg-primary: #f8fafc;
+  --theme-bg-secondary: #ffffff;
+  --theme-bg-tertiary: #f1f5f9;
+  --theme-bg-card: #ffffff;
+  --theme-bg-card-hover: #fefefe;
+  --theme-bg-elevated: #f8fafc;
+
+  --theme-border: rgba(0, 0, 0, 0.08);
+  --theme-border-hover: rgba(0, 0, 0, 0.15);
+  --theme-border-strong: rgba(0, 0, 0, 0.12);
+
+  --theme-text-primary: #0f172a;
+  --theme-text-secondary: #334155;
+  --theme-text-tertiary: #64748b;
+  --theme-text-muted: #94a3b8;
+  --theme-text-subtle: #cbd5e1;
+  --theme-text-faint: #e2e8f0;
+
+  --theme-shadow: rgba(0, 0, 0, 0.08);
+  --theme-shadow-strong: rgba(0, 0, 0, 0.15);
+
+  --theme-input-bg: rgba(0, 0, 0, 0.03);
+  --theme-input-bg-hover: rgba(0, 0, 0, 0.06);
+}
+
+/* ========== Base Styles ========== */
+html {
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+}
+
+body {
+  background-color: var(--theme-bg-primary);
+  color: var(--theme-text-primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* ==========================================================================
+   Theme utility classes (§2)
+   ========================================================================== */
+.theme-bg-primary { background-color: var(--theme-bg-primary); }
+.theme-bg-secondary { background-color: var(--theme-bg-secondary); }
+.theme-bg-tertiary { background-color: var(--theme-bg-tertiary); }
+.theme-bg-card { background-color: var(--theme-bg-card); }
+.theme-bg-elevated { background-color: var(--theme-bg-elevated); }
+
+.theme-text-primary { color: var(--theme-text-primary); }
+.theme-text-secondary { color: var(--theme-text-secondary); }
+.theme-text-tertiary { color: var(--theme-text-tertiary); }
+.theme-text-muted { color: var(--theme-text-muted); }
+
+.theme-border { border-color: var(--theme-border); }
+.theme-border-hover:hover { border-color: var(--theme-border-hover); }
+
+/* ==========================================================================
+   §11 Scrollbar Theming
+   ========================================================================== */
+:root.dark ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+:root.dark ::-webkit-scrollbar-track {
+  background: transparent;
+}
+:root.dark ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+:root.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+:root.light ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+:root.light ::-webkit-scrollbar-track {
+  background: transparent;
+}
+:root.light ::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 4px;
+}
+:root.light ::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.25);
+}
+
+/* ==========================================================================
+   §13 Keyframe Animations (defined globally so any component can reference)
+   ========================================================================== */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalSlideIn {
+  from { opacity: 0; transform: scale(0.95) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes expandIn {
+  from {
+    opacity: 0;
+    transform: scaleY(0.8) translateY(-10px);
+    transform-origin: top center;
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1) translateY(0);
+    transform-origin: top center;
+  }
+}
+
+@keyframes slideFromLeft {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideFromRight {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-20px) rotate(5deg); }
+}
+
+@keyframes float-reverse {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-15px) rotate(-5deg); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes flashBorder {
+  0%, 100% { box-shadow: 0 0 0 2px transparent; }
+  25% { box-shadow: 0 0 0 2px #f59e0b; }
+  50% { box-shadow: 0 0 0 2px transparent; }
+  75% { box-shadow: 0 0 0 2px #f59e0b; }
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.animate-flash-border {
+  animation: flashBorder 0.6s ease-in-out;
+}

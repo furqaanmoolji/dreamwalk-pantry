@@ -7,6 +7,9 @@ import type { Staff } from '../../lib/types';
 const isBrodie = (s: Staff) =>
   s.id === 'staff-brodie' || s.firstName.toLowerCase() === 'brodie';
 
+const isSam = (s: Staff) =>
+  s.id === 'staff-sam' || s.firstName.toLowerCase() === 'sam';
+
 interface IdentityCardProps {
   staff: Staff[];
   identityStaffId: string | null;
@@ -26,12 +29,15 @@ export const IdentityCard = forwardRef<HTMLDivElement, IdentityCardProps>(functi
 ) {
   const me = staff.find((s) => s.id === identityStaffId) ?? null;
 
-  // Easter egg: the Brodie name chip triple-taps to summon Dan (identity intact).
-  const { openDan } = useEasterEgg();
+  // Easter eggs: Brodie's chip triple-taps to summon Dan; Sam's triggers the
+  // ultimate Dan & Sam encore. Identity behaviour stays intact either way.
+  const { openDan, openUltimate } = useEasterEgg();
   const danTap = useTripleTap(openDan);
+  const ultimateTap = useTripleTap(openUltimate);
 
   if (me) {
     const meIsBrodie = isBrodie(me);
+    const meIsSam = isSam(me);
     return (
       <div ref={ref} className={highlighted ? 'animate-flash-border rounded-3xl' : undefined}>
         <Card className="!p-4">
@@ -42,8 +48,8 @@ export const IdentityCard = forwardRef<HTMLDivElement, IdentityCardProps>(functi
               </span>
               You&apos;re{' '}
               <span
-                className={`font-semibold text-[#1b2742] ${meIsBrodie ? 'cursor-pointer select-none' : ''}`}
-                onClick={meIsBrodie ? danTap : undefined}
+                className={`font-semibold text-[#1b2742] ${meIsBrodie || meIsSam ? 'cursor-pointer select-none' : ''}`}
+                onClick={meIsBrodie ? danTap : meIsSam ? ultimateTap : undefined}
               >
                 {me.firstName}
               </span>
@@ -82,8 +88,9 @@ export const IdentityCard = forwardRef<HTMLDivElement, IdentityCardProps>(functi
               type="button"
               onClick={() => {
                 onIdentify(s.id);
-                // Brodie's chip also feeds the triple-tap easter egg.
+                // Brodie's chip feeds the Dan egg; Sam's the ultimate encore.
                 if (isBrodie(s)) danTap();
+                else if (isSam(s)) ultimateTap();
               }}
             >
               {s.firstName}

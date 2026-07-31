@@ -13,6 +13,7 @@ import { playAndyShout } from '../lib/andyShout';
 import { startGuitarLoop } from '../lib/guitarStrum';
 import danFace from '../assets/dan.png';
 import danIrisVideo from '../assets/dan-iris.mp4';
+import danSamUltimateVideo from '../assets/dan-sam-ultimate.mp4';
 
 /* ==========================================================================
    Dreamwalk Pantry — a tasteful, SFW *The Office (US)* easter egg.
@@ -45,6 +46,8 @@ interface EasterEggContextValue {
   open: () => void;
   /** Fire the "Dan performs Iris" egg. Call from inside a user gesture. */
   openDan: () => void;
+  /** Fire the ultimate "Dan & Sam encore" egg. Call from inside a user gesture. */
+  openUltimate: () => void;
 }
 
 const EasterEggContext = createContext<EasterEggContextValue | undefined>(undefined);
@@ -79,7 +82,7 @@ export function useTripleTap(onTrigger: () => void, taps = 3, windowMs = 1200) {
  * once, above the whole app. Mount high (see App.tsx) so both wordmarks —
  * shell sidebar and the standalone kitchen page — share the one overlay.
  */
-type EggVariant = 'mug' | 'dan';
+type EggVariant = 'mug' | 'dan' | 'ultimate';
 
 export function EasterEggProvider({ children }: { children: ReactNode }) {
   const [variant, setVariant] = useState<EggVariant | null>(null);
@@ -114,6 +117,15 @@ export function EasterEggProvider({ children }: { children: ReactNode }) {
     guitarStopRef.current = startGuitarLoop();
   }, [stopGuitar]);
 
+  const openUltimate = useCallback(() => {
+    window.clearTimeout(closeTimer.current);
+    setClosing(false);
+    setVariant('ultimate');
+    // The video carries the sound here (unmuted only on localhost — see
+    // UltimateOverlay), so no synth loop; make sure any prior one is stopped.
+    stopGuitar();
+  }, [stopGuitar]);
+
   const close = useCallback(() => {
     // Silence the guitar loop immediately on any close (Esc / backdrop / ✕).
     stopGuitar();
@@ -136,18 +148,19 @@ export function EasterEggProvider({ children }: { children: ReactNode }) {
   // QA hook: let a headless screenshot load `/#/r?egg=dan` to see the Dan egg.
   // Harmless in normal use; audio simply no-ops without a user gesture.
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.location.href.includes('egg=dan')) {
-      openDan();
-    }
-  }, [openDan]);
+    if (typeof window === 'undefined') return;
+    if (window.location.href.includes('egg=ultimate')) openUltimate();
+    else if (window.location.href.includes('egg=dan')) openDan();
+  }, [openDan, openUltimate]);
 
   return (
-    <EasterEggContext.Provider value={{ open, openDan }}>
+    <EasterEggContext.Provider value={{ open, openDan, openUltimate }}>
       {children}
       {variant === 'mug' && (
         <EasterEggOverlay greeting={greeting} closing={closing} onClose={close} />
       )}
       {variant === 'dan' && <DanOverlay closing={closing} onClose={close} />}
+      {variant === 'ultimate' && <UltimateOverlay closing={closing} onClose={close} />}
     </EasterEggContext.Provider>
   );
 }
@@ -411,6 +424,126 @@ function DanOverlay({ closing, onClose }: DanOverlayProps) {
         {/* Attribution caption */}
         <p className="mt-4 text-xs text-[rgba(27,39,66,0.5)]">
           🎸 Dan performs <span className="italic">Iris</span> — dedicated to Brodie 🥤
+        </p>
+        <p className="mt-2 text-[11px] text-[rgba(27,39,66,0.4)]">
+          Click outside, tap the ✕, or press Esc to close.
+        </p>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+// ---------------------------------------------------------------------------
+//  The ULTIMATE easter egg — Dan powers up and he + Sam perform an encore.
+//  The video has a copyrighted-song audio track, so it plays UNMUTED only on
+//  localhost (private dev); on the public deploy it stays muted for copyright.
+// ---------------------------------------------------------------------------
+const ULTIMATE_LINES: { stage?: string; quote: string }[] = [
+  { stage: 'the lights dim…', quote: 'Dan steps to the mic. Sam takes the harmony.' },
+  { stage: 'the key change hits', quote: 'Dan powers up. Hair goes gold. The office WiFi drops. Worth it.' },
+  { quote: 'Two seniors, one encore, zero chill. Absolute legends.' },
+  { stage: 'holds the last note', quote: 'Somewhere, a code review approves itself out of respect.' },
+];
+
+// This is an internal tool. The song audio plays everywhere EXCEPT the one
+// genuinely-public surface — the github.io Pages link — so the public URL never
+// serves the copyrighted track, while every internal deploy (localhost, the
+// office LAN / AI server) plays it with sound.
+function soundAllowed(): boolean {
+  if (typeof window === 'undefined') return false;
+  return !window.location.hostname.endsWith('github.io');
+}
+
+function UltimateOverlay({ closing, onClose }: DanOverlayProps) {
+  const reduceMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const soundOn = soundAllowed();
+
+  const [lineIdx, setLineIdx] = useState(0);
+  useEffect(() => {
+    const id = window.setInterval(
+      () => setLineIdx((i) => (i + 1) % ULTIMATE_LINES.length),
+      LINE_MS,
+    );
+    return () => window.clearInterval(id);
+  }, []);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  const line = ULTIMATE_LINES[lineIdx];
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Dan and Sam — the encore"
+      className={`fixed inset-0 z-[100000] flex items-center justify-center p-4 transition-opacity duration-200 ${
+        closing ? 'opacity-0' : 'opacity-100'
+      }`}
+      style={reduceMotion || closing ? undefined : { animation: 'fadeIn 0.2s ease-out' }}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <style>{DAN_STYLE}</style>
+      <div className="absolute inset-0 bg-[rgba(20,14,4,0.6)] backdrop-blur-sm" />
+
+      {/* Comic panel — golden "power-up" treatment */}
+      <div
+        className={`dan-panel relative w-full max-w-md rounded-3xl p-6 sm:p-8 text-center transition-all duration-200 ring-4 ring-[#f5b301]/70 shadow-[0_0_60px_rgba(245,179,1,0.45)] ${
+          closing ? 'scale-95 opacity-0' : 'scale-100 opacity-100'
+        }`}
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="absolute top-3 right-3 p-2 rounded-xl min-h-[44px] min-w-[44px] flex items-center justify-center text-[rgba(27,39,66,0.45)] hover:text-[#1b2742] hover:bg-[rgba(27,39,66,0.06)] transition-colors focus-visible:outline-2 focus-visible:outline-[#ff0a5f]"
+        >
+          <X size={20} />
+        </button>
+
+        <h2 className="font-display text-2xl sm:text-3xl font-semibold leading-tight text-[#1b2742]">
+          ⚡ Dan &amp; Sam — the encore
+        </h2>
+        <p className="mt-1 text-xs font-semibold tracking-widest uppercase text-[#d98a00]">
+          “You Found Me” · the super-saiyan cut
+        </p>
+
+        <div className="relative mx-auto mt-5 w-full overflow-hidden rounded-2xl border-[3px] border-[#f5b301] shadow-[3px_3px_0_rgba(217,138,0,0.85)] bg-[#140e04]">
+          <video
+            src={danSamUltimateVideo}
+            autoPlay={!reduceMotion}
+            controls={reduceMotion || !soundOn}
+            loop
+            muted={!soundOn}
+            playsInline
+            preload="auto"
+            aria-label="Dan and Sam performing"
+            className="block h-auto w-full aspect-video object-cover"
+          />
+        </div>
+
+        <p className="mt-2 text-[11px] text-[rgba(27,39,66,0.45)]">
+          {soundOn ? '🔊 sound on' : '🔇 muted on the public link — plays with sound on the office/internal deploy'}
+        </p>
+
+        <div className="mt-3 rounded-2xl border-2 border-[#1b2742] bg-white px-4 py-3 text-left shadow-[3px_3px_0_rgba(217,138,0,0.85)]">
+          {line.stage && (
+            <p className="text-sm italic text-[rgba(27,39,66,0.6)]">{line.stage}</p>
+          )}
+          <p className="mt-0.5 font-display text-base sm:text-lg font-semibold leading-snug text-[#1b2742]">
+            “{line.quote}”
+          </p>
+        </div>
+
+        <p className="mt-4 text-xs text-[rgba(27,39,66,0.5)]">
+          ⚡ The masters, unplugged — Dan &amp; Sam 🎤
         </p>
         <p className="mt-2 text-[11px] text-[rgba(27,39,66,0.4)]">
           Click outside, tap the ✕, or press Esc to close.

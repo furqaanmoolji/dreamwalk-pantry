@@ -4,11 +4,11 @@ interface SpinnerProps {
   className?: string;
 }
 
-/** §25 — Inline loading spinner (never a bare div — always Loader2). */
+/** Pantry Board — inline loading spinner (always Loader2, magenta brand tint). */
 export function Spinner({ className = 'w-8 h-8' }: SpinnerProps) {
   return (
     <div className="flex items-center justify-center py-8">
-      <Loader2 className={`text-indigo-400 animate-spin ${className}`} />
+      <Loader2 className={`text-[#ff0a5f] animate-spin ${className}`} />
     </div>
   );
 }

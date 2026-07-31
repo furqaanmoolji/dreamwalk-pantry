@@ -21,18 +21,18 @@ export default function OrderScreen() {
   }, [success]);
 
   return (
-    <div className="min-h-full p-8">
+    <>
       {success && (
         <div className="mb-6" style={{ animation: 'fadeInUp 0.6s ease-out forwards' }}>
           <StatusCard variant={success.over ? 'rose' : 'emerald'} className="flex items-start gap-3">
             <PartyPopper
-              className={`w-5 h-5 shrink-0 ${success.over ? 'text-rose-400' : 'text-emerald-400'}`}
+              className={`w-5 h-5 shrink-0 ${success.over ? 'text-[#c70a4d]' : 'text-[#12796c]'}`}
             />
-            <p className="text-sm theme-text-secondary flex-1">
+            <p className="text-sm text-[rgba(27,39,66,0.7)] flex-1">
               Delivery checked in — variance{' '}
               <span
                 className={`font-semibold tabular-nums ${
-                  success.over ? 'text-rose-400' : 'text-emerald-400'
+                  success.over ? 'text-[#c70a4d]' : 'text-[#12796c]'
                 }`}
               >
                 {formatMoney(success.variance)} {success.over ? 'over' : 'under'}
@@ -48,7 +48,7 @@ export default function OrderScreen() {
               type="button"
               aria-label="Dismiss"
               onClick={() => setSuccess(null)}
-              className="p-1 rounded-lg theme-text-muted transition-colors focus-visible:outline-2 focus-visible:outline-indigo-500"
+              className="p-1 rounded-lg text-[rgba(27,39,66,0.45)] hover:text-[#1b2742] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff0a5f]"
             >
               <X className="w-4 h-4" />
             </button>
@@ -69,6 +69,6 @@ export default function OrderScreen() {
           description="This order has been delivered. Next week's order will appear here."
         />
       )}
-    </div>
+    </>
   );
 }

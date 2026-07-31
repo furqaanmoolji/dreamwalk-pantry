@@ -24,11 +24,14 @@ export const IdentityCard = forwardRef<HTMLDivElement, IdentityCardProps>(functi
 
   if (me) {
     return (
-      <div ref={ref} className={highlighted ? 'animate-flash-border rounded-2xl' : undefined}>
+      <div ref={ref} className={highlighted ? 'animate-flash-border rounded-3xl' : undefined}>
         <Card className="!p-4">
           <div className="flex items-center justify-between gap-3">
-            <span className="text-sm theme-text-secondary">
-              You&apos;re <span className="font-semibold theme-text-primary">{me.firstName}</span>
+            <span className="flex items-center gap-2 text-sm text-[rgba(27,39,66,0.7)]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[rgba(99,101,183,0.12)] text-[#6365b7]">
+                <User className="h-4 w-4" />
+              </span>
+              You&apos;re <span className="font-semibold text-[#1b2742]">{me.firstName}</span>
             </span>
             <GhostButton
               type="button"
@@ -46,13 +49,15 @@ export const IdentityCard = forwardRef<HTMLDivElement, IdentityCardProps>(functi
   const sorted = staff.slice().sort((a, b) => a.sortOrder - b.sortOrder);
 
   return (
-    <div ref={ref} className={highlighted ? 'animate-flash-border rounded-2xl' : undefined}>
+    <div ref={ref} className={highlighted ? 'animate-flash-border rounded-3xl' : undefined}>
       <Card>
         <div className="flex items-center gap-2 mb-4">
-          <User className="w-5 h-5 text-indigo-400" />
-          <h2 className="text-lg font-semibold theme-text-primary">Who are you?</h2>
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[rgba(99,101,183,0.12)] text-[#6365b7]">
+            <User className="w-5 h-5" />
+          </span>
+          <h2 className="font-display text-lg font-semibold text-[#1b2742]">Who are you?</h2>
         </div>
-        <p className="text-sm theme-text-muted mb-4">
+        <p className="text-sm text-[rgba(27,39,66,0.55)] mb-4">
           Pick your name so the office knows who flagged what.
         </p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">

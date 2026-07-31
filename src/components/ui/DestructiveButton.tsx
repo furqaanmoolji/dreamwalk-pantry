@@ -4,11 +4,11 @@ interface DestructiveButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
   children: ReactNode;
 }
 
-/** §22 — Destructive button (rose tint). */
+/** Pantry Board — danger pill. Soft magenta-red outline that fills on hover. */
 export function DestructiveButton({ children, className = '', ...rest }: DestructiveButtonProps) {
   return (
     <button
-      className={`px-4 py-2 min-h-[44px] rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 hover:bg-rose-500/20 transition-colors active:scale-[0.98] flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
+      className={`px-4 py-2 min-h-[44px] rounded-full bg-[rgba(255,10,95,0.08)] border border-[rgba(255,10,95,0.28)] text-[#c70a4d] hover:bg-[rgba(255,10,95,0.16)] transition-colors active:scale-[0.98] flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff0a5f] disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
       {...rest}
     >
       {children}

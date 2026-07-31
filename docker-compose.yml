@@ -1,0 +1,9 @@
+services:
+  pantry:
+    build: .
+    image: dreamwalk-pantry:latest
+    container_name: dreamwalk-pantry
+    ports:
+      # host:container — change 8080 to whatever the AI server has free
+      - "8080:80"
+    restart: unless-stopped

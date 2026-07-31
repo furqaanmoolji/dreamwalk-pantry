@@ -38,11 +38,14 @@ export function MoneyModal({
 
   return (
     <Modal open={open} onClose={onClose} title={title} icon={icon}>
-      <label className="block text-sm font-medium mb-2 theme-text-secondary" htmlFor="money-modal-input">
+      <label
+        className="block text-sm font-medium mb-2 text-[rgba(27,39,66,0.7)]"
+        htmlFor="money-modal-input"
+      >
         {label}
       </label>
       <div className="relative">
-        <span className="absolute left-4 top-1/2 -translate-y-1/2 theme-text-muted pointer-events-none">
+        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[rgba(27,39,66,0.45)] pointer-events-none">
           $
         </span>
         <TextInput

@@ -13,3 +13,4 @@ export { SearchInput } from './SearchInput';
 export { EmptyState } from './EmptyState';
 export { Spinner } from './Spinner';
 export { ErrorBanner } from './ErrorBanner';
+export { accentForItem, type ItemAccent } from './accents';

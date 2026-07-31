@@ -33,18 +33,17 @@ export function OpenOrderView({ order, items }: OpenOrderViewProps) {
   };
 
   return (
-    <>
+    <div className="space-y-8">
       {/* Header */}
-      <div className="mb-8" style={{ animation: 'fadeInUp 0.6s ease-out forwards' }}>
-        <h1 className="text-3xl font-bold mb-2 theme-text-primary">
-          This week&apos;s order — closes Wed 1pm
-        </h1>
-        <p className="theme-text-muted">Delivering Fri {formatShortDate(order.deliveryDate)}</p>
+      <div style={{ animation: 'fadeInUp 0.6s ease-out forwards' }}>
+        <h1 className="font-display text-3xl font-bold mb-2 text-[#1b2742]">This week&apos;s order</h1>
+        <p className="text-[rgba(27,39,66,0.55)]">
+          Closes Wed 1pm · delivering Fri {formatShortDate(order.deliveryDate)}
+        </p>
       </div>
 
       {/* Lines */}
       <section
-        className="mb-6"
         style={{ animation: 'fadeInUp 0.6s ease-out forwards', animationDelay: '100ms', opacity: 0 }}
       >
         {order.lines.length === 0 ? (
@@ -54,7 +53,7 @@ export function OpenOrderView({ order, items }: OpenOrderViewProps) {
             description="Add something below to get started."
           />
         ) : (
-          <div className="space-y-2">
+          <div className="grid gap-3 sm:grid-cols-2">
             {order.lines.map((line, i) => (
               <OpenLineRow
                 key={line.id}
@@ -70,7 +69,7 @@ export function OpenOrderView({ order, items }: OpenOrderViewProps) {
 
       {/* Add a line */}
       <div
-        className="mb-8 flex items-center gap-3"
+        className="flex items-center gap-3"
         style={{ animation: 'fadeInUp 0.6s ease-out forwards', animationDelay: '200ms', opacity: 0 }}
       >
         <TextInput
@@ -90,12 +89,14 @@ export function OpenOrderView({ order, items }: OpenOrderViewProps) {
       {/* Summary + place */}
       <Card style={{ animation: 'fadeInUp 0.6s ease-out forwards', animationDelay: '300ms', opacity: 0 }}>
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="text-sm theme-text-muted mb-1">Estimated total</p>
-            <p className="text-4xl font-bold tabular-nums theme-text-primary">
-              {formatMoney(estimatedTotal)}
-            </p>
-            <p className="text-sm theme-text-muted mt-3 max-w-md">
+          <div className="min-w-0">
+            <div className="rounded-2xl bg-[#eaf2fb] px-5 py-4">
+              <p className="text-sm text-[rgba(27,39,66,0.55)] mb-1">Estimated total</p>
+              <p className="font-display text-4xl font-bold tabular-nums text-[#1b2742]">
+                {formatMoney(estimatedTotal)}
+              </p>
+            </div>
+            <p className="text-sm text-[rgba(27,39,66,0.55)] mt-3 max-w-md">
               Place this on coles.com.au in another tab — use the links or copy the list.
             </p>
           </div>
@@ -122,7 +123,7 @@ export function OpenOrderView({ order, items }: OpenOrderViewProps) {
           setPlaceOpen(false);
         }}
       />
-    </>
+    </div>
   );
 }
 

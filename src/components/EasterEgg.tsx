@@ -12,6 +12,7 @@ import { X } from 'lucide-react';
 import { playAndyShout } from '../lib/andyShout';
 import { startGuitarLoop } from '../lib/guitarStrum';
 import danFace from '../assets/dan.png';
+import danIrisVideo from '../assets/dan-iris.mp4';
 
 /* ==========================================================================
    Dreamwalk Pantry — a tasteful, SFW *The Office (US)* easter egg.
@@ -379,104 +380,22 @@ function DanOverlay({ closing, onClose }: DanOverlayProps) {
           Goo Goo Dolls
         </p>
 
-        {/* The little cartoon guitarist */}
-        <div className="relative mx-auto mt-5 h-[240px] w-[220px]" aria-hidden="true">
-          {/* Floating music notes */}
-          <span
-            className="dan-note absolute left-[150px] top-[130px] text-2xl text-[#6365b7]"
-            style={{ animationDelay: '0s' }}
-          >
-            🎶
-          </span>
-          <span
-            className="dan-note absolute left-[168px] top-[150px] text-xl text-[#ff0a5f]"
-            style={{ animationDelay: '0.9s' }}
-          >
-            🎵
-          </span>
-          <span
-            className="dan-note absolute left-[140px] top-[160px] text-lg text-[#1b2742]"
-            style={{ animationDelay: '1.8s' }}
-          >
-            ♪
-          </span>
-
-          {/* Body, arms + acoustic guitar, drawn in SVG */}
-          <svg
-            viewBox="0 0 220 240"
-            className="absolute inset-0 h-full w-full"
-            role="presentation"
-          >
-            {/* Neck */}
-            <rect x="98" y="86" width="24" height="20" rx="8" fill="#e8b98f" />
-            {/* Torso / shirt */}
-            <path
-              d="M60 210 Q58 130 92 108 L128 108 Q162 130 160 210 Z"
-              fill="#6365b7"
-            />
-            <path d="M92 108 L128 108 L120 122 L100 122 Z" fill="#eaf2fb" />
-            {/* Acoustic guitar — long neck + figure-8 body */}
-            <g>
-              <rect
-                x="24"
-                y="86"
-                width="96"
-                height="12"
-                rx="6"
-                transform="rotate(20 72 92)"
-                fill="#7a4a25"
-              />
-              <rect
-                x="24"
-                y="84"
-                width="18"
-                height="16"
-                rx="3"
-                transform="rotate(20 33 92)"
-                fill="#3b2410"
-              />
-              {/* Guitar body */}
-              <ellipse cx="132" cy="150" rx="34" ry="30" fill="#d68a3f" />
-              <ellipse cx="146" cy="176" rx="40" ry="34" fill="#c9762c" />
-              <circle cx="140" cy="166" r="11" fill="#5a3418" />
-              {/* Strings hint */}
-              <line x1="60" y1="110" x2="150" y2="176" stroke="#f3e2c7" strokeWidth="1" />
-            </g>
-            {/* Left (fretting) arm — up to the guitar neck, static */}
-            <path
-              d="M78 128 Q56 118 44 100"
-              stroke="#6365b7"
-              strokeWidth="14"
-              strokeLinecap="round"
-              fill="none"
-            />
-            <circle cx="44" cy="99" r="9" fill="#e8b98f" />
-            {/* Right (strumming) forearm + hand — animated group */}
-            <g className={reduceMotion ? undefined : 'dan-strum'}>
-              <path
-                d="M150 118 Q158 140 140 168"
-                stroke="#6365b7"
-                strokeWidth="14"
-                strokeLinecap="round"
-                fill="none"
-              />
-              <circle cx="140" cy="168" r="10" fill="#e8b98f" />
-            </g>
-          </svg>
-
-          {/* Dan's face — real photo, rounded into the character's head, bobbing */}
-          <div
-            className={`absolute left-[72px] top-[8px] h-[78px] w-[78px] ${
-              reduceMotion ? '' : 'dan-head'
-            }`}
-            style={{ transformOrigin: 'bottom center' }}
-          >
-            <img
-              src={danFace}
-              alt=""
-              className="h-full w-full rounded-full object-cover border-[3px] border-[#1b2742] shadow-[0_3px_8px_rgba(27,39,66,0.3)]"
-            />
-          </div>
+        {/* Dan, animated — the cartoon video, framed in the comic panel.
+            No audio track on the video; the looping synth strum provides sound.
+            Under reduced-motion we don't autoplay — show the poster + controls. */}
+        <div className="relative mx-auto mt-5 w-full overflow-hidden rounded-2xl border-[3px] border-[#1b2742] shadow-[3px_3px_0_rgba(27,39,66,0.85)] bg-[#1b2742]">
+          <video
+            src={danIrisVideo}
+            poster={danFace}
+            autoPlay={!reduceMotion}
+            controls={reduceMotion}
+            loop
+            muted
+            playsInline
+            preload="auto"
+            aria-label="Dan playing guitar"
+            className="block h-auto w-full aspect-video object-cover"
+          />
         </div>
 
         {/* Speech / lyric bubble — cycles jokes + stage directions */}

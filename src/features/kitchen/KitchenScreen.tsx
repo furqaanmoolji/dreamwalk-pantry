@@ -12,11 +12,11 @@ import { IdentityCard } from './IdentityCard';
 import { ItemRow } from './ItemRow';
 import { RequestModal } from './RequestModal';
 
-/** Staggered fadeInUp entrance (§15) — 80ms increments, invisible until start. */
-function stagger(index: number): CSSProperties {
+/** Staggered fadeInUp entrance (§15) — invisible until its delay starts. */
+function stagger(index: number, stepMs = 80): CSSProperties {
   return {
     animation: 'fadeInUp 0.6s ease-out forwards',
-    animationDelay: `${index * 80}ms`,
+    animationDelay: `${index * stepMs}ms`,
     opacity: 0,
   };
 }
@@ -102,15 +102,17 @@ export default function KitchenScreen() {
           {/* Delivery check-in */}
           {order.status === 'placed' && (
             <div style={stagger(step++)}>
-              <StatusCard variant="amber">
+              <StatusCard variant="emerald">
                 <div className="flex flex-col gap-3">
-                  <div className="flex items-center gap-2 text-amber-300">
+                  <div className="flex items-center gap-2 text-[#12796c]">
                     <Truck className="w-5 h-5 shrink-0" />
-                    <span className="font-medium">Friday&apos;s delivery arrived? Check it in.</span>
+                    <span className="font-medium text-[#1b2742]">
+                      Friday&apos;s delivery arrived? Check it in.
+                    </span>
                   </div>
                   <Link
                     to="/order"
-                    className="self-start rounded-xl focus-visible:outline-2 focus-visible:outline-indigo-500"
+                    className="self-start rounded-full focus-visible:outline-2 focus-visible:outline-[#ff0a5f]"
                   >
                     <GhostButton type="button" tabIndex={-1}>
                       Check in delivery
@@ -135,8 +137,10 @@ export default function KitchenScreen() {
 
           {/* Items */}
           <section style={stagger(step++)}>
-            <h2 className="text-xl font-semibold theme-text-primary">What&apos;s in the kitchen</h2>
-            <p className="text-sm theme-text-muted mt-1">
+            <h2 className="font-display text-xl font-semibold text-[#1b2742]">
+              What&apos;s in the kitchen
+            </h2>
+            <p className="text-sm text-[rgba(27,39,66,0.55)] mt-1">
               Running low or took the last one? One tap flags it for Wednesday&apos;s order.
             </p>
           </section>
@@ -150,9 +154,9 @@ export default function KitchenScreen() {
               />
             </div>
           ) : (
-            <div className="flex flex-col gap-3">
+            <div className="columns-2 gap-3 sm:columns-3 [&>*]:mb-3 [&>*]:break-inside-avoid">
               {activeItems.map((item, i) => (
-                <div key={item.id} style={stagger(step + i)}>
+                <div key={item.id} style={stagger(i, 100)}>
                   <ItemRow
                     item={item}
                     onOrder={onOrderItemIds.has(item.id)}
@@ -167,7 +171,7 @@ export default function KitchenScreen() {
           )}
 
           {/* Ask for something else */}
-          <div style={stagger(step + activeItems.length)} className="flex flex-col gap-3">
+          <div style={stagger(activeItems.length + 1, 100)} className="flex flex-col gap-3">
             <PrimaryButton type="button" onClick={handleAsk} className="w-full">
               <Plus className="w-5 h-5" />
               Ask for something else
@@ -175,14 +179,17 @@ export default function KitchenScreen() {
 
             {openTextRequests.length > 0 && (
               <div>
-                <h3 className="text-xs font-medium tracking-widest uppercase theme-text-muted mb-2">
+                <h3 className="text-xs font-medium tracking-widest uppercase text-[rgba(27,39,66,0.45)] mb-2">
                   Already on the list
                 </h3>
-                <ul className="flex flex-col gap-1.5">
+                <ul className="flex flex-wrap gap-2">
                   {openTextRequests.map((r) => (
-                    <li key={r.id} className="text-sm theme-text-secondary">
-                      <span className="theme-text-primary">{r.freeText}</span>
-                      <span className="theme-text-muted"> — {r.requestedByName}</span>
+                    <li
+                      key={r.id}
+                      className="rounded-full bg-white border border-[rgba(27,39,66,0.08)] px-3 py-1.5 text-sm shadow-[0_2px_10px_rgba(27,39,66,0.06)]"
+                    >
+                      <span className="font-medium text-[#1b2742]">{r.freeText}</span>
+                      <span className="text-[rgba(27,39,66,0.55)]"> — {r.requestedByName}</span>
                     </li>
                   ))}
                 </ul>

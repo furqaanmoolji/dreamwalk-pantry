@@ -30,7 +30,7 @@ export function CopyListButton({ lines, items, className = '' }: CopyListButtonP
 
   return (
     <GhostButton type="button" onClick={handleCopy} className={className}>
-      {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+      {copied ? <Check className="w-4 h-4 text-[#12796c]" /> : <Copy className="w-4 h-4" />}
       {copied ? 'Copied' : 'Copy list as text'}
     </GhostButton>
   );

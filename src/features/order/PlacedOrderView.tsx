@@ -65,21 +65,18 @@ export function PlacedOrderView({ order, items, onDelivered }: PlacedOrderViewPr
   };
 
   return (
-    <>
+    <div className="space-y-8">
       {/* Header */}
-      <div className="mb-8" style={{ animation: 'fadeInUp 0.6s ease-out forwards' }}>
-        <h1 className="text-3xl font-bold mb-2 theme-text-primary">Delivery check-in</h1>
-        <p className="theme-text-muted">Confirm what turned up on Friday.</p>
+      <div style={{ animation: 'fadeInUp 0.6s ease-out forwards' }}>
+        <h1 className="font-display text-3xl font-bold mb-2 text-[#1b2742]">Delivery check-in</h1>
+        <p className="text-[rgba(27,39,66,0.55)]">Confirm what turned up on Friday.</p>
       </div>
 
       {/* Placed banner */}
-      <div
-        className="mb-8"
-        style={{ animation: 'fadeInUp 0.6s ease-out forwards', animationDelay: '100ms', opacity: 0 }}
-      >
+      <div style={{ animation: 'fadeInUp 0.6s ease-out forwards', animationDelay: '100ms', opacity: 0 }}>
         <StatusCard variant="emerald" className="flex items-center gap-3">
-          <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-          <p className="text-sm theme-text-secondary">
+          <CheckCircle2 className="w-5 h-5 text-[#12796c] shrink-0" />
+          <p className="text-sm text-[rgba(27,39,66,0.7)]">
             Order placed {order.placedAt ? formatShortDate(order.placedAt) : 'this week'} — delivering
             Fri {formatShortDate(order.deliveryDate)}
           </p>
@@ -88,11 +85,12 @@ export function PlacedOrderView({ order, items, onDelivered }: PlacedOrderViewPr
 
       {/* Check-in */}
       <section
-        className="mb-8"
         style={{ animation: 'fadeInUp 0.6s ease-out forwards', animationDelay: '200ms', opacity: 0 }}
       >
-        <h2 className="text-xl font-semibold mb-4 theme-text-primary">Did everything arrive?</h2>
-        <div className="space-y-2">
+        <h2 className="font-display text-xl font-semibold mb-4 text-[#1b2742]">
+          Did everything arrive?
+        </h2>
+        <div className="space-y-3">
           {order.lines.map((line, i) => (
             <DeliveryLineRow
               key={line.id}
@@ -128,7 +126,7 @@ export function PlacedOrderView({ order, items, onDelivered }: PlacedOrderViewPr
         initialValue={order.estimatedTotal}
         onConfirm={handleConfirm}
       />
-    </>
+    </div>
   );
 }
 

@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { useTheme } from '../../context/ThemeContext';
 
 interface EmptyStateProps {
   icon: ReactNode;
@@ -8,20 +7,15 @@ interface EmptyStateProps {
   cta?: ReactNode;
 }
 
-/** §25 — Empty state. Centered icon, title, optional description + CTA. */
+/** Pantry Board — friendly empty state. Big icon in a soft tinted circle, Fraunces title. */
 export function EmptyState({ icon, title, description, cta }: EmptyStateProps) {
-  const { theme } = useTheme();
-  const isDark = theme === 'dark';
-
   return (
-    <div className={`text-center py-16 ${isDark ? 'text-white/40' : 'text-slate-400'}`}>
-      <div className="mx-auto mb-4 opacity-50 flex items-center justify-center [&>svg]:w-16 [&>svg]:h-16 [&>svg]:mx-auto">
+    <div className="text-center py-16 text-[rgba(27,39,66,0.55)]">
+      <div className="mx-auto mb-5 w-20 h-20 rounded-full bg-[rgba(255,10,95,0.08)] text-[#ff0a5f] flex items-center justify-center [&>svg]:w-9 [&>svg]:h-9">
         {icon}
       </div>
-      <h3 className={`text-lg font-semibold mb-2 ${isDark ? 'text-white/60' : 'text-slate-600'}`}>
-        {title}
-      </h3>
-      {description && <p className="text-sm mb-6">{description}</p>}
+      <h3 className="font-display text-xl font-semibold mb-2 text-[#1b2742]">{title}</h3>
+      {description && <p className="text-sm mb-6 max-w-sm mx-auto">{description}</p>}
       {cta && <div className="flex justify-center">{cta}</div>}
     </div>
   );

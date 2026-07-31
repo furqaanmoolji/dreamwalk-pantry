@@ -58,42 +58,42 @@ export default function BoardScreen() {
   };
 
   return (
-    <div className="min-h-full p-8 flex flex-col">
+    <div className="space-y-8">
       {/* Header */}
-      <div className="mb-8" style={{ animation: 'fadeInUp 0.6s ease-out forwards' }}>
-        <h1 className="text-3xl font-bold mb-2 theme-text-primary">The Board</h1>
-        <p className="theme-text-muted">
+      <div style={{ animation: 'fadeInUp 0.6s ease-out forwards' }}>
+        <h1 className="font-display text-4xl font-semibold mb-2 text-[#1b2742]">The Board</h1>
+        <p className="text-[rgba(27,39,66,0.55)]">
           Next delivery Fri {formatShortDate(order.deliveryDate)} · order closes Wed 1pm
           {closing && (
-            <span className="text-amber-400"> · order closing — place it now</span>
+            <span className="font-medium text-[#ff0a5f]"> · order closing — place it now</span>
           )}
         </p>
       </div>
 
       {/* Stat cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
         <StatCard
           label="Needs attention"
           value={needsAttention}
           format="int"
-          gradient="bg-gradient-to-br from-indigo-500 to-purple-600"
-          shadowClass="shadow-indigo-500/25"
+          gradient="bg-gradient-to-br from-[#ff0a5f] to-[#ff5c8a]"
+          shadowClass="shadow-[#ff0a5f]/30"
           delayMs={100}
         />
         <StatCard
           label="Open requests"
           value={openReqs.length}
           format="int"
-          gradient="bg-gradient-to-br from-blue-500 to-cyan-600"
-          shadowClass="shadow-blue-500/25"
+          gradient="bg-gradient-to-br from-[#6365b7] to-[#8b8edb]"
+          shadowClass="shadow-[#6365b7]/30"
           delayMs={200}
         />
         <StatCard
           label="Spent this month"
           value={latest?.actual ?? 0}
           format="money"
-          gradient="bg-gradient-to-br from-emerald-500 to-teal-600"
-          shadowClass="shadow-emerald-500/25"
+          gradient="bg-gradient-to-br from-[#3fc7b4] to-[#8cebdd]"
+          shadowClass="shadow-[#8cebdd]/40"
           delayMs={300}
         />
         <StatCard
@@ -102,24 +102,24 @@ export default function BoardScreen() {
           format="money"
           gradient={
             actualOverEstimate
-              ? 'bg-gradient-to-br from-rose-500 to-red-600'
-              : 'bg-gradient-to-br from-amber-500 to-orange-600'
+              ? 'bg-gradient-to-br from-[#ff0a5f] to-[#ff5c8a]'
+              : 'bg-gradient-to-br from-[#f4b740] to-[#f8d27a]'
           }
-          shadowClass={actualOverEstimate ? 'shadow-rose-500/25' : 'shadow-amber-500/25'}
+          shadowClass={actualOverEstimate ? 'shadow-[#ff0a5f]/30' : 'shadow-[#f4b740]/30'}
           delayMs={400}
         />
       </div>
 
       {/* Quantity advice — the hero feature */}
       {advice.length > 0 && (
-        <section className="mb-8">
+        <section>
           <h2
-            className="text-xl font-semibold mb-4 theme-text-primary"
+            className="font-display text-2xl font-semibold mb-4 text-[#1b2742]"
             style={{ animation: 'fadeInUp 0.6s ease-out forwards', animationDelay: '500ms', opacity: 0 }}
           >
             Worth a tweak
           </h2>
-          <div className="space-y-3">
+          <div className="space-y-4">
             {advice.map((row, i) => (
               <QtyAdviceCard
                 key={row.advice.itemId}
@@ -138,10 +138,7 @@ export default function BoardScreen() {
       )}
 
       {showEmpty && (
-        <div
-          className="mb-8"
-          style={{ animation: 'fadeInUp 0.6s ease-out forwards', animationDelay: '500ms', opacity: 0 }}
-        >
+        <div style={{ animation: 'fadeInUp 0.6s ease-out forwards', animationDelay: '500ms', opacity: 0 }}>
           <EmptyState
             icon={<ClipboardCheck />}
             title="Nothing needs attention. Nice."
@@ -151,14 +148,14 @@ export default function BoardScreen() {
       )}
 
       {/* This week's order */}
-      <section className="mb-8">
+      <section>
         <h2
-          className="text-xl font-semibold mb-4 theme-text-primary"
+          className="font-display text-2xl font-semibold mb-4 text-[#1b2742]"
           style={{ animation: 'fadeInUp 0.6s ease-out forwards', animationDelay: '600ms', opacity: 0 }}
         >
           This week&apos;s order
         </h2>
-        <div className="space-y-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {order.lines.map((line, i) => (
             <BoardOrderLineRow
               key={line.id}
@@ -173,19 +170,14 @@ export default function BoardScreen() {
 
       {/* Open requests */}
       {freeTextRequests.length > 0 && (
-        <section
-          className="mb-8"
-          style={{ animation: 'fadeInUp 0.6s ease-out forwards', animationDelay: '700ms', opacity: 0 }}
-        >
-          <h2 className="text-xl font-semibold mb-4 theme-text-primary">Open requests</h2>
+        <section style={{ animation: 'fadeInUp 0.6s ease-out forwards', animationDelay: '700ms', opacity: 0 }}>
+          <h2 className="font-display text-2xl font-semibold mb-4 text-[#1b2742]">Open requests</h2>
           <OpenRequestsStrip requests={freeTextRequests} />
         </section>
       )}
 
       {/* Sticky action bar */}
-      <div className="mt-auto">
-        <BoardFooter estimatedTotal={estimatedTotal} lines={order.lines} items={items} />
-      </div>
+      <BoardFooter estimatedTotal={estimatedTotal} lines={order.lines} items={items} />
     </div>
   );
 }

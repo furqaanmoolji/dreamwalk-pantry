@@ -1,13 +1,12 @@
-import { useTheme } from '../../context/ThemeContext';
 import { useAnimatedCounter } from '../../hooks/useAnimatedCounter';
 
 interface StatCardProps {
   label: string;
   value: number;
   format?: 'int' | 'money';
-  /** e.g. "bg-gradient-to-br from-indigo-500 to-purple-600" */
+  /** Tailwind gradient string for the accent chip, e.g. "bg-gradient-to-br from-dw-magenta to-dw-indigo" */
   gradient: string;
-  /** e.g. "shadow-indigo-500/25" */
+  /** e.g. "shadow-[0_6px_18px_rgba(255,10,95,0.28)]" — applied to the chip */
   shadowClass: string;
   delayMs?: number;
 }
@@ -18,9 +17,10 @@ const moneyFmt = new Intl.NumberFormat('en-AU', {
 });
 
 /**
- * §18 — Dashboard stat card. Counts its value up on mount via
- * useAnimatedCounter. For money we animate the value in *cents* (integers,
- * as the hook returns) and divide/format on the way out so it doesn't stutter.
+ * Pantry Board — dashboard stat card. White rounded-3xl, a small gradient
+ * accent chip, an Inter uppercase-tracked label, and the animated number in
+ * Fraunces. Counts up on mount via useAnimatedCounter. For money we animate in
+ * cents (integers) and divide/format on the way out so it doesn't stutter.
  */
 export function StatCard({
   label,
@@ -30,9 +30,6 @@ export function StatCard({
   shadowClass,
   delayMs = 0,
 }: StatCardProps) {
-  const { theme } = useTheme();
-  const isDark = theme === 'dark';
-
   const isMoney = format === 'money';
   const target = isMoney ? Math.round(value * 100) : Math.round(value);
   const animated = useAnimatedCounter(target, 1200);
@@ -40,42 +37,26 @@ export function StatCard({
 
   return (
     <div
-      className={`group relative overflow-hidden rounded-2xl p-6 transition-all duration-500 ${
-        isDark
-          ? 'bg-gradient-to-br from-white/[0.05] to-white/[0.02] border border-white/[0.06] hover:border-white/[0.12]'
-          : 'bg-white border border-slate-200 hover:border-slate-300 shadow-sm hover:shadow-md'
-      }`}
+      className="group relative overflow-hidden rounded-3xl bg-white border border-[rgba(27,39,66,0.07)] p-6 shadow-[0_2px_10px_rgba(27,39,66,0.06)] hover:shadow-[0_14px_36px_rgba(27,39,66,0.13)] hover:-translate-y-1 transition-all duration-300"
       style={{
         animation: 'fadeInUp 0.6s ease-out forwards',
         animationDelay: `${delayMs}ms`,
         opacity: 0,
       }}
     >
-      {/* Gradient overlay on hover */}
-      <div
-        className={`absolute inset-0 opacity-0 group-hover:opacity-[0.06] transition-opacity duration-500 ${gradient}`}
-      />
-
       <div className="relative">
         <div
-          className={`w-12 h-12 rounded-xl mb-4 ${gradient} flex items-center justify-center shadow-lg ${shadowClass}`}
+          className={`w-11 h-11 rounded-xl mb-4 ${gradient} flex items-center justify-center shadow-lg ${shadowClass}`}
         >
-          <span className="w-6 h-6 rounded-md bg-white/20" />
+          <span className="w-5 h-5 rounded-md bg-white/30" />
         </div>
-        <h3 className={`text-sm font-medium mb-1 ${isDark ? 'text-white/50' : 'text-slate-500'}`}>
+        <h3 className="text-xs font-medium uppercase tracking-wider mb-1.5 text-[rgba(27,39,66,0.45)]">
           {label}
         </h3>
-        <p
-          className={`text-4xl font-bold tabular-nums ${isDark ? 'text-white' : 'text-slate-900'}`}
-        >
+        <p className="font-display text-4xl font-semibold tabular-nums text-[#1b2742]">
           {display}
         </p>
       </div>
-
-      {/* Decorative blurred corner element */}
-      <div
-        className={`absolute -right-8 -bottom-8 w-32 h-32 rounded-full ${gradient} opacity-10 blur-2xl group-hover:opacity-20 transition-opacity duration-500`}
-      />
     </div>
   );
 }

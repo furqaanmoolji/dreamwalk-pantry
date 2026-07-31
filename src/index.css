@@ -1,83 +1,81 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   §2 Theme System — Cortex indigo ramp
+   Pantry Board — Dreamwalk brand design system (light, warm, editorial)
    ========================================================================== */
 @theme {
-  --color-indigo-50: #eef2ff;
-  --color-indigo-100: #e0e7ff;
-  --color-indigo-200: #c7d2fe;
-  --color-indigo-300: #a5b4fc;
-  --color-indigo-400: #818cf8;
-  --color-indigo-500: #6366f1;
-  --color-indigo-600: #4f46e5;
-  --color-indigo-700: #4338ca;
-  --color-indigo-800: #3730a3;
-  --color-indigo-900: #312e81;
+  /* --- Dreamwalk brand palette (exposed as Tailwind colours) --- */
+  --color-dw-magenta: #ff0a5f;
+  --color-dw-navy: #1b2742;
+  --color-dw-indigo: #6365b7;
+  --color-dw-mint: #8cebdd;
+  --color-dw-wash: #eaf2fb;
+  --color-dw-paper: #faf9f7;
+  --color-dw-honey: #f6b352;
+  --color-dw-lilac: #b3a4e6;
+
+  /* --- Typography --- */
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
 }
 
-/* ========== DARK THEME (default) ========== */
+/* --- Brand CSS variables (for arbitrary use / soft tints) --- */
 :root {
-  --theme-bg-primary: #0a0a0f;
-  --theme-bg-secondary: #12121a;
-  --theme-bg-tertiary: #0d0d14;
-  --theme-bg-card: #1a1a24;
-  --theme-bg-card-hover: #1e1e2a;
-  --theme-bg-elevated: #16161e;
+  --dw-magenta: #ff0a5f;
+  --dw-navy: #1b2742;
+  --dw-indigo: #6365b7;
+  --dw-mint: #8cebdd;
+  --dw-wash: #eaf2fb;
+  --dw-paper: #faf9f7;
+  --dw-honey: #f6b352;
+  --dw-lilac: #b3a4e6;
 
-  --theme-border: rgba(255, 255, 255, 0.06);
-  --theme-border-hover: rgba(255, 255, 255, 0.12);
-  --theme-border-strong: rgba(255, 255, 255, 0.1);
+  /* Soft derived tints */
+  --dw-magenta-08: rgba(255, 10, 95, 0.08);
+  --dw-magenta-12: rgba(255, 10, 95, 0.12);
+  --dw-mint-20: rgba(140, 235, 221, 0.2);
+  --dw-indigo-10: rgba(99, 101, 183, 0.1);
+  --dw-navy-06: rgba(27, 39, 66, 0.06);
 
-  --theme-text-primary: #ffffff;
-  --theme-text-secondary: rgba(255, 255, 255, 0.7);
-  --theme-text-tertiary: rgba(255, 255, 255, 0.5);
-  --theme-text-muted: rgba(255, 255, 255, 0.4);
-  --theme-text-subtle: rgba(255, 255, 255, 0.3);
-  --theme-text-faint: rgba(255, 255, 255, 0.2);
+  /* ==========================================================================
+     Theme tokens — light is the only canonical theme. Utility class NAMES are
+     kept (screens use them); every value repoints to the light DW palette.
+     ========================================================================== */
+  --theme-bg-primary: #faf9f7;      /* paper — the page */
+  --theme-bg-secondary: #ffffff;    /* white surfaces */
+  --theme-bg-tertiary: #f4f2ef;     /* slightly deeper warm tint */
+  --theme-bg-card: #ffffff;         /* cards are pure white */
+  --theme-bg-card-hover: #ffffff;
+  --theme-bg-elevated: #ffffff;
 
-  --theme-shadow: rgba(0, 0, 0, 0.3);
-  --theme-shadow-strong: rgba(0, 0, 0, 0.5);
+  --theme-border: rgba(27, 39, 66, 0.07);
+  --theme-border-hover: rgba(27, 39, 66, 0.14);
+  --theme-border-strong: rgba(27, 39, 66, 0.1);
 
-  --theme-input-bg: rgba(255, 255, 255, 0.04);
-  --theme-input-bg-hover: rgba(255, 255, 255, 0.08);
+  --theme-text-primary: #1b2742;                 /* navy */
+  --theme-text-secondary: rgba(27, 39, 66, 0.7);
+  --theme-text-tertiary: rgba(27, 39, 66, 0.55);
+  --theme-text-muted: rgba(27, 39, 66, 0.45);    /* muted = navy ~45% */
+  --theme-text-subtle: rgba(27, 39, 66, 0.32);
+  --theme-text-faint: rgba(27, 39, 66, 0.2);
 
-  /* Accent colors — same in both themes */
-  --theme-accent-indigo: #6366f1;
-  --theme-accent-purple: #a855f7;
-  --theme-accent-emerald: #10b981;
-  --theme-accent-amber: #f59e0b;
-  --theme-accent-rose: #f43f5e;
-  --theme-accent-blue: #3b82f6;
-  --theme-accent-cyan: #06b6d4;
-  --theme-accent-teal: #14b8a6;
-}
+  --theme-shadow: rgba(27, 39, 66, 0.06);
+  --theme-shadow-strong: rgba(27, 39, 66, 0.13);
 
-/* ========== LIGHT THEME ========== */
-:root.light {
-  --theme-bg-primary: #f8fafc;
-  --theme-bg-secondary: #ffffff;
-  --theme-bg-tertiary: #f1f5f9;
-  --theme-bg-card: #ffffff;
-  --theme-bg-card-hover: #fefefe;
-  --theme-bg-elevated: #f8fafc;
+  --theme-input-bg: rgba(27, 39, 66, 0.04);
+  --theme-input-bg-hover: rgba(27, 39, 66, 0.07);
 
-  --theme-border: rgba(0, 0, 0, 0.08);
-  --theme-border-hover: rgba(0, 0, 0, 0.15);
-  --theme-border-strong: rgba(0, 0, 0, 0.12);
+  /* Accent colours — mapped onto the DW palette */
+  --theme-accent-indigo: #6365b7;
+  --theme-accent-purple: #6365b7;
+  --theme-accent-emerald: #8cebdd;
+  --theme-accent-amber: #f6b352;
+  --theme-accent-rose: #ff0a5f;
+  --theme-accent-blue: #6365b7;
+  --theme-accent-cyan: #8cebdd;
+  --theme-accent-teal: #8cebdd;
 
-  --theme-text-primary: #0f172a;
-  --theme-text-secondary: #334155;
-  --theme-text-tertiary: #64748b;
-  --theme-text-muted: #94a3b8;
-  --theme-text-subtle: #cbd5e1;
-  --theme-text-faint: #e2e8f0;
-
-  --theme-shadow: rgba(0, 0, 0, 0.08);
-  --theme-shadow-strong: rgba(0, 0, 0, 0.15);
-
-  --theme-input-bg: rgba(0, 0, 0, 0.03);
-  --theme-input-bg-hover: rgba(0, 0, 0, 0.06);
+  color-scheme: light;
 }
 
 /* ========== Base Styles ========== */
@@ -89,11 +87,13 @@ html {
 body {
   background-color: var(--theme-bg-primary);
   color: var(--theme-text-primary);
-  transition: background-color 0.3s ease, color 0.3s ease;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* ==========================================================================
-   Theme utility classes (§2)
+   Theme utility classes (kept — screens reference these NAMES)
    ========================================================================== */
 .theme-bg-primary { background-color: var(--theme-bg-primary); }
 .theme-bg-secondary { background-color: var(--theme-bg-secondary); }
@@ -110,40 +110,25 @@ body {
 .theme-border-hover:hover { border-color: var(--theme-border-hover); }
 
 /* ==========================================================================
-   §11 Scrollbar Theming
+   Scrollbars — light, unobtrusive
    ========================================================================== */
-:root.dark ::-webkit-scrollbar {
+::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
-:root.dark ::-webkit-scrollbar-track {
+::-webkit-scrollbar-track {
   background: transparent;
 }
-:root.dark ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
+::-webkit-scrollbar-thumb {
+  background: rgba(27, 39, 66, 0.14);
   border-radius: 4px;
 }
-:root.dark ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
-}
-
-:root.light ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-:root.light ::-webkit-scrollbar-track {
-  background: transparent;
-}
-:root.light ::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.15);
-  border-radius: 4px;
-}
-:root.light ::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.25);
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(27, 39, 66, 0.24);
 }
 
 /* ==========================================================================
-   §13 Keyframe Animations (defined globally so any component can reference)
+   Keyframe Animations (defined globally so any component can reference)
    ========================================================================== */
 @keyframes fadeInUp {
   from { opacity: 0; transform: translateY(20px); }
@@ -183,19 +168,20 @@ body {
   to { opacity: 1; transform: translateX(0); }
 }
 
+/* Gentle float for decorative accents */
 @keyframes float {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-20px) rotate(5deg); }
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
 }
 
 @keyframes float-reverse {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-15px) rotate(-5deg); }
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
 }
 
 @keyframes pulse-glow {
-  0%, 100% { opacity: 0.5; }
-  50% { opacity: 1; }
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.7; }
 }
 
 @keyframes gradient-shift {
@@ -204,16 +190,21 @@ body {
   100% { background-position: 0% 50%; }
 }
 
+/* Retuned to brand: magenta ↔ mint pulse ring */
 @keyframes flashBorder {
   0%, 100% { box-shadow: 0 0 0 2px transparent; }
-  25% { box-shadow: 0 0 0 2px #f59e0b; }
+  25% { box-shadow: 0 0 0 2px #ff0a5f; }
   50% { box-shadow: 0 0 0 2px transparent; }
-  75% { box-shadow: 0 0 0 2px #f59e0b; }
+  75% { box-shadow: 0 0 0 2px #8cebdd; }
 }
 
 @keyframes bounce {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-10px); }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
 }
 
 .animate-flash-border {

@@ -52,7 +52,7 @@ export function RequestModal({ open, onClose, onSubmit }: RequestModalProps) {
     <Modal open={open} onClose={onClose} title="Ask for something else" icon={<Sparkles size={22} />}>
       {done ? (
         <div className="flex flex-col gap-4" role="status">
-          <div className="flex items-center gap-2 text-emerald-400 font-medium">
+          <div className="flex items-center gap-2 text-[#12796c] font-medium">
             <Check className="w-5 h-5" />
             Got it — added to the list for Wednesday&apos;s order.
           </div>
@@ -94,7 +94,7 @@ export function RequestModal({ open, onClose, onSubmit }: RequestModalProps) {
                     aria-pressed={selected}
                     onClick={() => setUrgency(opt.value)}
                     className={`!px-2 text-xs ${
-                      selected ? 'ring-2 ring-indigo-400' : 'opacity-70'
+                      selected ? 'ring-2 ring-[#ff0a5f]' : 'opacity-70'
                     }`}
                   >
                     {opt.label}

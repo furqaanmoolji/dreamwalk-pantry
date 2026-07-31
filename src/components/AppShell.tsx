@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   ShoppingCart,
   Coffee,
+  Smartphone,
   PanelLeftClose,
   PanelLeft,
 } from 'lucide-react';
@@ -21,12 +22,14 @@ interface NavItemDef {
 const NAV_ITEMS: NavItemDef[] = [
   { to: '/', label: 'Board', description: 'Stock & requests', icon: LayoutDashboard, end: true },
   { to: '/order', label: "This week's order", description: 'Review & place', icon: ShoppingCart },
+  { to: '/devices', label: 'Devices', description: 'Sign-out & history', icon: Smartphone },
   { to: '/r', label: 'Kitchen view', description: 'Report from the kitchen', icon: Coffee },
 ];
 
 const PAGE_TITLES: Record<string, string> = {
   '/': 'Board',
   '/order': "This week's order",
+  '/devices': 'Devices',
 };
 
 export function AppShell() {

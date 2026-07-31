@@ -1,6 +1,9 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import type {
+  Device,
+  DeviceEvent,
+  DeviceStatus,
   Fulfilment,
   Item,
   Order,
@@ -22,6 +25,8 @@ export interface PantryState {
   stockEvents: StockEvent[];
   requests: PantryRequest[];
   orders: Order[]; // newest first; orders[0] is always the current one
+  devices: Device[];
+  deviceEvents: DeviceEvent[]; // append-only log
   identityStaffId: string | null;
 
   // identity
@@ -41,6 +46,16 @@ export interface PantryState {
     outcomes: Record<string, { fulfilment: Fulfilment; substituteNote?: string }>,
     actualTotal: number,
   ) => void;
+
+  // device actions — self-serve (use identityStaff(s).firstName as byName; NO-OP if no identity):
+  takeDevice: (deviceId: string, opts?: { note?: string }) => void;
+  returnDevice: (deviceId: string, opts?: { note?: string }) => void;
+  // device actions — custodian/admin (no identity requirement):
+  addDevice: (name: string, note?: string) => void;
+  editDevice: (id: string, patch: { name?: string; note?: string }) => void;
+  retireDevice: (id: string) => void; // sets isActive=false (soft; keep history)
+  deleteDeviceEvent: (eventId: string) => void; // custodian correction
+
   resetDemo: () => void;
 }
 
@@ -289,6 +304,81 @@ export const usePantryStore = create<PantryState>()(
         });
       },
 
+      takeDevice: (deviceId, opts) => {
+        const staff = identityStaff(get());
+        if (!staff) return;
+        const now = new Date().toISOString();
+        set((s) => {
+          // A take of an already-out device is a hand-to-hand handoff.
+          const handoffFromName = deviceStatus(s, deviceId) === 'out'
+            ? currentHolder(s, deviceId) ?? undefined
+            : undefined;
+          const event: DeviceEvent = {
+            id: genId(),
+            deviceId,
+            type: 'take',
+            staffId: staff.id,
+            byName: staff.firstName,
+            handoffFromName,
+            note: opts?.note,
+            createdAt: now,
+          };
+          return { deviceEvents: [...s.deviceEvents, event] };
+        });
+      },
+
+      returnDevice: (deviceId, opts) => {
+        const staff = identityStaff(get());
+        if (!staff) return;
+        const now = new Date().toISOString();
+        set((s) => ({
+          deviceEvents: [
+            ...s.deviceEvents,
+            {
+              id: genId(),
+              deviceId,
+              type: 'return',
+              staffId: staff.id,
+              byName: staff.firstName,
+              note: opts?.note,
+              createdAt: now,
+            },
+          ],
+        }));
+      },
+
+      addDevice: (name, note) => {
+        set((s) => ({
+          devices: [...s.devices, { id: genId(), name, note, isActive: true }],
+        }));
+      },
+
+      editDevice: (id, patch) => {
+        set((s) => ({
+          devices: s.devices.map((d) =>
+            d.id === id
+              ? {
+                  ...d,
+                  ...(patch.name !== undefined ? { name: patch.name } : {}),
+                  ...(patch.note !== undefined ? { note: patch.note } : {}),
+                }
+              : d,
+          ),
+        }));
+      },
+
+      retireDevice: (id) => {
+        set((s) => ({
+          devices: s.devices.map((d) => (d.id === id ? { ...d, isActive: false } : d)),
+        }));
+      },
+
+      deleteDeviceEvent: (eventId) => {
+        set((s) => ({
+          deviceEvents: s.deviceEvents.filter((e) => e.id !== eventId),
+        }));
+      },
+
       resetDemo: () => {
         if (typeof localStorage !== 'undefined') {
           try {
@@ -302,7 +392,24 @@ export const usePantryStore = create<PantryState>()(
     }),
     {
       name: STORAGE_KEY,
-      version: 1,
+      version: 2,
+      // v1→v2 added the Devices section. Testers already have persisted v1 state
+      // with no `devices`/`deviceEvents`; seed those in from a fresh seed so the
+      // Devices section renders instead of being empty/broken. All existing
+      // grocery state (staff/items/orders/etc.) is preserved untouched.
+      migrate: (persisted, version) => {
+        const state = persisted as Partial<PantryState> | undefined;
+        if (!state) return buildSeed() as unknown as PantryState;
+        if (version < 2 || !state.devices || !state.deviceEvents) {
+          const seed = buildSeed();
+          return {
+            ...state,
+            devices: state.devices ?? seed.devices,
+            deviceEvents: state.deviceEvents ?? seed.deviceEvents,
+          } as PantryState;
+        }
+        return state as PantryState;
+      },
       storage: createJSONStorage(() =>
         typeof window !== 'undefined' ? window.localStorage : noopStorage,
       ),
@@ -383,3 +490,48 @@ export const spendByMonth = (
     .map(([month, v]) => ({ month, estimated: v.estimated, actual: v.actual }))
     .sort((a, b) => a.month.localeCompare(b.month));
 };
+
+// --------------------------------------------------------------------------
+// Device selectors — status is ALWAYS derived from the event log, never stored.
+// --------------------------------------------------------------------------
+
+/** The device's events, oldest-first (stable), for status derivation. */
+function deviceEventsOldestFirst(s: PantryState, deviceId: string): DeviceEvent[] {
+  return s.deviceEvents
+    .filter((e) => e.deviceId === deviceId)
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
+/** The most recent event for a device, or null when it has none. */
+function latestDeviceEvent(s: PantryState, deviceId: string): DeviceEvent | null {
+  const events = deviceEventsOldestFirst(s, deviceId);
+  return events.length ? events[events.length - 1] : null;
+}
+
+/** 'out' when the latest event is a take, else 'in' (return or no events). */
+export const deviceStatus = (s: PantryState, deviceId: string): DeviceStatus =>
+  latestDeviceEvent(s, deviceId)?.type === 'take' ? 'out' : 'in';
+
+/** byName of the open 'take' (device currently out), else null. */
+export const currentHolder = (s: PantryState, deviceId: string): string | null => {
+  const latest = latestDeviceEvent(s, deviceId);
+  return latest?.type === 'take' ? latest.byName : null;
+};
+
+/** ISO createdAt of the open take (device currently out), else null. */
+export const deviceHeldSince = (s: PantryState, deviceId: string): string | null => {
+  const latest = latestDeviceEvent(s, deviceId);
+  return latest?.type === 'take' ? latest.createdAt : null;
+};
+
+/** Full history for a device, newest-first. */
+export const deviceHistory = (s: PantryState, deviceId: string): DeviceEvent[] =>
+  deviceEventsOldestFirst(s, deviceId).reverse();
+
+/** Active (non-retired) devices, in stable seed order. */
+export const activeDevices = (s: PantryState): Device[] =>
+  s.devices.filter((d) => d.isActive);
+
+/** How many active devices are currently out. */
+export const devicesOutCount = (s: PantryState): number =>
+  activeDevices(s).filter((d) => deviceStatus(s, d.id) === 'out').length;

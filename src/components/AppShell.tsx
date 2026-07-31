@@ -8,6 +8,7 @@ import {
   PanelLeft,
 } from 'lucide-react';
 import { DemoBanner } from './DemoBanner';
+import { useEasterEgg, useTripleTap } from './EasterEgg';
 
 interface NavItemDef {
   to: string;
@@ -32,6 +33,8 @@ export function AppShell() {
   const [collapsed, setCollapsed] = useState(false);
   const location = useLocation();
   const pageTitle = PAGE_TITLES[location.pathname] ?? 'Dreamwalk Pantry';
+  const { open } = useEasterEgg();
+  const onWordmarkTap = useTripleTap(open);
 
   return (
     <div className="flex min-h-dvh overflow-hidden bg-[#faf9f7]">
@@ -49,7 +52,10 @@ export function AppShell() {
               <span className="text-[10px] tracking-[0.2em] uppercase leading-none text-[rgba(27,39,66,0.45)]">
                 Dreamwalk
               </span>
-              <span className="font-display text-2xl font-semibold tracking-tight leading-tight text-[#1b2742] flex items-center gap-1">
+              <span
+                onClick={onWordmarkTap}
+                className="font-display text-2xl font-semibold tracking-tight leading-tight text-[#1b2742] flex items-center gap-1 cursor-pointer select-none"
+              >
                 Pantry
                 <span className="w-1.5 h-1.5 rounded-full bg-[#ff0a5f] inline-block mb-2.5" />
               </span>

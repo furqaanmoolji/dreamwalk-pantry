@@ -1,14 +1,7 @@
 import { forwardRef } from 'react';
 import { User } from 'lucide-react';
 import { Card, GhostButton, PillButton } from '../../components/ui';
-import { useEasterEgg, useTripleTap } from '../../components/EasterEgg';
 import type { Staff } from '../../lib/types';
-
-const isBrodie = (s: Staff) =>
-  s.id === 'staff-brodie' || s.firstName.toLowerCase() === 'brodie';
-
-const isSam = (s: Staff) =>
-  s.id === 'staff-sam' || s.firstName.toLowerCase() === 'sam';
 
 interface IdentityCardProps {
   staff: Staff[];
@@ -29,15 +22,7 @@ export const IdentityCard = forwardRef<HTMLDivElement, IdentityCardProps>(functi
 ) {
   const me = staff.find((s) => s.id === identityStaffId) ?? null;
 
-  // Easter eggs: Brodie's chip triple-taps to summon Dan; Sam's triggers the
-  // ultimate Dan & Sam encore. Identity behaviour stays intact either way.
-  const { openDan, openUltimate } = useEasterEgg();
-  const danTap = useTripleTap(openDan);
-  const ultimateTap = useTripleTap(openUltimate);
-
   if (me) {
-    const meIsBrodie = isBrodie(me);
-    const meIsSam = isSam(me);
     return (
       <div ref={ref} className={highlighted ? 'animate-flash-border rounded-3xl' : undefined}>
         <Card className="!p-4">
@@ -47,12 +32,7 @@ export const IdentityCard = forwardRef<HTMLDivElement, IdentityCardProps>(functi
                 <User className="h-4 w-4" />
               </span>
               You&apos;re{' '}
-              <span
-                className={`font-semibold text-[#1b2742] ${meIsBrodie || meIsSam ? 'cursor-pointer select-none' : ''}`}
-                onClick={meIsBrodie ? danTap : meIsSam ? ultimateTap : undefined}
-              >
-                {me.firstName}
-              </span>
+              <span className="font-semibold text-[#1b2742]">{me.firstName}</span>
             </span>
             <GhostButton
               type="button"
@@ -86,12 +66,7 @@ export const IdentityCard = forwardRef<HTMLDivElement, IdentityCardProps>(functi
             <PillButton
               key={s.id}
               type="button"
-              onClick={() => {
-                onIdentify(s.id);
-                // Brodie's chip feeds the Dan egg; Sam's the ultimate encore.
-                if (isBrodie(s)) danTap();
-                else if (isSam(s)) ultimateTap();
-              }}
+              onClick={() => onIdentify(s.id)}
             >
               {s.firstName}
             </PillButton>

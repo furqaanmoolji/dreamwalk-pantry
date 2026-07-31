@@ -11,7 +11,6 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { playAndyShout } from '../lib/andyShout';
 import { startGuitarLoop } from '../lib/guitarStrum';
-import { startEncoreAnthem } from '../lib/encoreAnthem';
 import danFace from '../assets/dan.png';
 import danIrisVideo from '../assets/dan-iris.mp4';
 import danSamUltimateVideo from '../assets/dan-sam-ultimate.mp4';
@@ -132,14 +131,9 @@ export function EasterEggProvider({ children }: { children: ReactNode }) {
     window.clearTimeout(closeTimer.current);
     setClosing(false);
     setVariant('ultimate');
+    // The encore video is muted by default (so it can autoplay) with a visible
+    // unmute control — the viewer taps the speaker to hear the original clip.
     stopAllAudio();
-    // On the one genuinely-public surface (github.io) the video is muted and
-    // our original, copyright-free anthem is the soundtrack. On any internal
-    // deploy (localhost / office LAN / AI server) the video plays with its own
-    // original audio, so no synth is needed there.
-    const publicHost =
-      typeof window !== 'undefined' && window.location.hostname.endsWith('github.io');
-    if (publicHost) anthemStopRef.current = startEncoreAnthem();
   }, [stopAllAudio]);
 
   const close = useCallback(() => {
@@ -466,11 +460,6 @@ function UltimateOverlay({ closing, onClose }: DanOverlayProps) {
   const reduceMotion =
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Only the public github.io link mutes the video (the anthem plays there
-  // instead). Everywhere internal, the video plays its own original audio.
-  const publicHost =
-    typeof window !== 'undefined' && window.location.hostname.endsWith('github.io');
-
   const [lineIdx, setLineIdx] = useState(0);
   useEffect(() => {
     const id = window.setInterval(
@@ -529,9 +518,9 @@ function UltimateOverlay({ closing, onClose }: DanOverlayProps) {
           <video
             src={danSamUltimateVideo}
             autoPlay={!reduceMotion}
-            controls={reduceMotion || !publicHost}
+            controls
             loop
-            muted={publicHost}
+            muted
             playsInline
             preload="auto"
             aria-label="Dan and Sam performing"
@@ -540,9 +529,7 @@ function UltimateOverlay({ closing, onClose }: DanOverlayProps) {
         </div>
 
         <p className="mt-2 text-[11px] text-[rgba(27,39,66,0.45)]">
-          {publicHost
-            ? '🎶 an original tune here — the full performance plays on the office/internal deploy'
-            : '🔊 the full performance'}
+          🔇 muted by default — tap the speaker on the video to hear it
         </p>
 
         <div className="mt-3 rounded-2xl border-2 border-[#1b2742] bg-white px-4 py-3 text-left shadow-[3px_3px_0_rgba(27,39,66,0.85)]">

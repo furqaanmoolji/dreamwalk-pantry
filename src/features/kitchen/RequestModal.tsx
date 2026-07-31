@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Check, Sparkles } from 'lucide-react';
 import { GhostButton, Modal, PillButton, PrimaryButton, TextInput } from '../../components/ui';
 import type { PillTone } from '../../components/ui';
+import { useEasterEgg } from '../../components/EasterEgg';
 import type { Urgency } from '../../lib/types';
 
 interface RequestModalProps {
@@ -18,6 +19,7 @@ const URGENCY_OPTIONS: { value: Urgency; label: string; tone: PillTone }[] = [
 
 /** "Ask for something else" — free-text request capture. */
 export function RequestModal({ open, onClose, onSubmit }: RequestModalProps) {
+  const { openUltimate } = useEasterEgg();
   const [text, setText] = useState('');
   const [note, setNote] = useState('');
   const [urgency, setUrgency] = useState<Urgency>('nice_to_have');
@@ -37,6 +39,13 @@ export function RequestModal({ open, onClose, onSubmit }: RequestModalProps) {
 
   const handleSubmit = () => {
     if (!canSubmit) return;
+    // Secret command: typing "/dreamwalk" fires the ultimate easter egg
+    // instead of filing a request.
+    if (text.trim().toLowerCase() === '/dreamwalk') {
+      onClose();
+      openUltimate();
+      return;
+    }
     onSubmit({ freeText: text.trim(), urgency, note: note.trim() || undefined });
     setDone(true);
   };

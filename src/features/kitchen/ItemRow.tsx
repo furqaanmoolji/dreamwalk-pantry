@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, TrendingDown, PackageX } from 'lucide-react';
 import { PillButton, accentForItem } from '../../components/ui';
+import { useEasterEgg, useTripleTap } from '../../components/EasterEgg';
 import type { Item } from '../../lib/types';
 
 interface ItemRowProps {
@@ -48,6 +49,12 @@ export function ItemRow({
     confirm();
   };
 
+  // Easter egg: Celsius is Brodie's — triple-tap its chip to summon Dan.
+  const { openDan } = useEasterEgg();
+  const danTap = useTripleTap(openDan);
+  const isCelsius =
+    item.id === 'item-celsius' || item.name.toLowerCase().includes('celsius');
+
   const accent = accentForItem(item.name);
   const isLow = item.stockState === 'low';
   const isOut = item.stockState === 'out';
@@ -72,10 +79,13 @@ export function ItemRow({
       )}
 
       <div className="flex flex-col gap-3 p-4">
-        {/* Emoji chip */}
+        {/* Emoji chip (Celsius: triple-tap fires the Dan easter egg) */}
         <div
-          className={`flex h-14 w-14 items-center justify-center rounded-full text-3xl ${accent.softBg}`}
+          className={`flex h-14 w-14 items-center justify-center rounded-full text-3xl ${accent.softBg} ${
+            isCelsius ? 'cursor-pointer select-none' : ''
+          }`}
           aria-hidden="true"
+          onClick={isCelsius ? danTap : undefined}
         >
           {accent.emoji}
         </div>

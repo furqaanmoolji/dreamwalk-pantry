@@ -11,6 +11,7 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { playAndyShout } from '../lib/andyShout';
 import { startGuitarLoop } from '../lib/guitarStrum';
+import { startEncoreAnthem } from '../lib/encoreAnthem';
 import danFace from '../assets/dan.png';
 import danIrisVideo from '../assets/dan-iris.mp4';
 import danSamUltimateVideo from '../assets/dan-sam-ultimate.mp4';
@@ -89,14 +90,24 @@ export function EasterEggProvider({ children }: { children: ReactNode }) {
   const [closing, setClosing] = useState(false);
   const [greeting, setGreeting] = useState<string>(GREETINGS[0]);
   const closeTimer = useRef<number | undefined>(undefined);
-  // Stop fn for the looping guitar (dan egg only); null when nothing is playing.
+  // Stop fns for looping audio: guitar strum (dan egg) and the encore anthem
+  // (ultimate egg). Null when nothing is playing.
   const guitarStopRef = useRef<null | (() => void)>(null);
+  const anthemStopRef = useRef<null | (() => void)>(null);
 
-  // Stop and forget any running guitar loop. Safe to call when nothing plays.
+  // Stop and forget any running loop. Safe to call when nothing plays.
   const stopGuitar = useCallback(() => {
     guitarStopRef.current?.();
     guitarStopRef.current = null;
   }, []);
+  const stopAnthem = useCallback(() => {
+    anthemStopRef.current?.();
+    anthemStopRef.current = null;
+  }, []);
+  const stopAllAudio = useCallback(() => {
+    stopGuitar();
+    stopAnthem();
+  }, [stopGuitar, stopAnthem]);
 
   const open = useCallback(() => {
     window.clearTimeout(closeTimer.current);
@@ -121,14 +132,15 @@ export function EasterEggProvider({ children }: { children: ReactNode }) {
     window.clearTimeout(closeTimer.current);
     setClosing(false);
     setVariant('ultimate');
-    // The video carries the sound here (unmuted only on localhost — see
-    // UltimateOverlay), so no synth loop; make sure any prior one is stopped.
-    stopGuitar();
-  }, [stopGuitar]);
+    // The video stays muted; our original (copyright-free) anthem is the
+    // soundtrack, played here inside the originating user gesture.
+    stopAllAudio();
+    anthemStopRef.current = startEncoreAnthem();
+  }, [stopAllAudio]);
 
   const close = useCallback(() => {
-    // Silence the guitar loop immediately on any close (Esc / backdrop / ✕).
-    stopGuitar();
+    // Silence any looping audio immediately on any close (Esc / backdrop / ✕).
+    stopAllAudio();
     setClosing(true);
     closeTimer.current = window.setTimeout(() => {
       setVariant(null);
@@ -139,10 +151,10 @@ export function EasterEggProvider({ children }: { children: ReactNode }) {
   useEffect(
     () => () => {
       window.clearTimeout(closeTimer.current);
-      // On provider unmount, ensure the loop is torn down too.
-      stopGuitar();
+      // On provider unmount, ensure any looping audio is torn down too.
+      stopAllAudio();
     },
-    [stopGuitar],
+    [stopAllAudio],
   );
 
   // QA hook: let a headless screenshot load `/#/r?egg=dan` to see the Dan egg.
@@ -435,31 +447,21 @@ function DanOverlay({ closing, onClose }: DanOverlayProps) {
 }
 
 // ---------------------------------------------------------------------------
-//  The ULTIMATE easter egg — Dan powers up and he + Sam perform an encore.
-//  The video has a copyrighted-song audio track, so it plays UNMUTED only on
-//  localhost (private dev); on the public deploy it stays muted for copyright.
+//  The ULTIMATE easter egg — Dan & Sam's quiet little encore. The video stays
+//  muted; the soundtrack is our own original, copyright-free anthem (started by
+//  the provider), so it plays with sound everywhere, including the public link.
 // ---------------------------------------------------------------------------
 const ULTIMATE_LINES: { stage?: string; quote: string }[] = [
-  { stage: 'the lights dim…', quote: 'Dan steps to the mic. Sam takes the harmony.' },
-  { stage: 'the key change hits', quote: 'Dan powers up. Hair goes gold. The office WiFi drops. Worth it.' },
-  { quote: 'Two seniors, one encore, zero chill. Absolute legends.' },
-  { stage: 'holds the last note', quote: 'Somewhere, a code review approves itself out of respect.' },
+  { stage: 'the room goes quiet…', quote: 'Dan picks up the guitar. Sam sits at the piano.' },
+  { quote: 'Two seniors, one song. Nobody saw it coming.' },
+  { stage: 'the chorus lands', quote: 'And somehow… it’s actually kind of beautiful.' },
+  { quote: 'For the whole team. Even Jack. Especially Jack.' },
 ];
-
-// This is an internal tool. The song audio plays everywhere EXCEPT the one
-// genuinely-public surface — the github.io Pages link — so the public URL never
-// serves the copyrighted track, while every internal deploy (localhost, the
-// office LAN / AI server) plays it with sound.
-function soundAllowed(): boolean {
-  if (typeof window === 'undefined') return false;
-  return !window.location.hostname.endsWith('github.io');
-}
 
 function UltimateOverlay({ closing, onClose }: DanOverlayProps) {
   const reduceMotion =
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const soundOn = soundAllowed();
 
   const [lineIdx, setLineIdx] = useState(0);
   useEffect(() => {
@@ -491,11 +493,11 @@ function UltimateOverlay({ closing, onClose }: DanOverlayProps) {
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <style>{DAN_STYLE}</style>
-      <div className="absolute inset-0 bg-[rgba(20,14,4,0.6)] backdrop-blur-sm" />
+      <div className="absolute inset-0 bg-[rgba(27,39,66,0.45)] backdrop-blur-sm" />
 
-      {/* Comic panel — golden "power-up" treatment */}
+      {/* Panel — warm, quiet, heartfelt */}
       <div
-        className={`dan-panel relative w-full max-w-md rounded-3xl p-6 sm:p-8 text-center transition-all duration-200 ring-4 ring-[#f5b301]/70 shadow-[0_0_60px_rgba(245,179,1,0.45)] ${
+        className={`dan-panel relative w-full max-w-md rounded-3xl p-6 sm:p-8 text-center transition-all duration-200 ring-1 ring-[rgba(99,101,183,0.25)] shadow-[0_20px_60px_rgba(27,39,66,0.28)] ${
           closing ? 'scale-95 opacity-0' : 'scale-100 opacity-100'
         }`}
       >
@@ -509,19 +511,19 @@ function UltimateOverlay({ closing, onClose }: DanOverlayProps) {
         </button>
 
         <h2 className="font-display text-2xl sm:text-3xl font-semibold leading-tight text-[#1b2742]">
-          ⚡ Dan &amp; Sam — the encore
+          🎸🎹 Dan &amp; Sam — the encore
         </h2>
-        <p className="mt-1 text-xs font-semibold tracking-widest uppercase text-[#d98a00]">
-          “You Found Me” · the super-saiyan cut
+        <p className="mt-1 text-xs font-semibold tracking-widest uppercase text-[#6365b7]">
+          unplugged · for the office
         </p>
 
-        <div className="relative mx-auto mt-5 w-full overflow-hidden rounded-2xl border-[3px] border-[#f5b301] shadow-[3px_3px_0_rgba(217,138,0,0.85)] bg-[#140e04]">
+        <div className="relative mx-auto mt-5 w-full overflow-hidden rounded-2xl border-[3px] border-[#1b2742] shadow-[3px_3px_0_rgba(27,39,66,0.85)] bg-[#1b2742]">
           <video
             src={danSamUltimateVideo}
             autoPlay={!reduceMotion}
-            controls={reduceMotion || !soundOn}
+            controls={reduceMotion}
             loop
-            muted={!soundOn}
+            muted
             playsInline
             preload="auto"
             aria-label="Dan and Sam performing"
@@ -530,10 +532,10 @@ function UltimateOverlay({ closing, onClose }: DanOverlayProps) {
         </div>
 
         <p className="mt-2 text-[11px] text-[rgba(27,39,66,0.45)]">
-          {soundOn ? '🔊 sound on' : '🔇 muted on the public link — plays with sound on the office/internal deploy'}
+          🎶 an original little tune, just for us
         </p>
 
-        <div className="mt-3 rounded-2xl border-2 border-[#1b2742] bg-white px-4 py-3 text-left shadow-[3px_3px_0_rgba(217,138,0,0.85)]">
+        <div className="mt-3 rounded-2xl border-2 border-[#1b2742] bg-white px-4 py-3 text-left shadow-[3px_3px_0_rgba(27,39,66,0.85)]">
           {line.stage && (
             <p className="text-sm italic text-[rgba(27,39,66,0.6)]">{line.stage}</p>
           )}
@@ -543,7 +545,7 @@ function UltimateOverlay({ closing, onClose }: DanOverlayProps) {
         </div>
 
         <p className="mt-4 text-xs text-[rgba(27,39,66,0.5)]">
-          ⚡ The masters, unplugged — Dan &amp; Sam 🎤
+          🎸🎹 The masters, unplugged — Dan &amp; Sam 🎤
         </p>
         <p className="mt-2 text-[11px] text-[rgba(27,39,66,0.4)]">
           Click outside, tap the ✕, or press Esc to close.
